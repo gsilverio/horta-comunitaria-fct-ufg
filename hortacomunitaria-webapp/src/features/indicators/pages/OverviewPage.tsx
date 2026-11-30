@@ -5,6 +5,7 @@ import { useRemote } from '../../../hooks/useRemote'
 import { useGardenState } from '../../../hooks/useGardenState'
 import { Failure } from '../../../components/Feedback'
 import { GardenJourney } from '../components/GardenJourney'
+import { useMapEditorAvailable } from '../../../hooks/useMapEditorAvailable'
 import { formatDate } from '../../../services/dates'
 import { today } from '../../irrigation/formValues'
 
@@ -23,6 +24,7 @@ export function OverviewPage({ route }: { route: AppRoute }) {
   const crops = useRemote(`${route.garden}/${on}`, loadCrops)
   const projection = useMemo(() => createGardenProjection(workspace, organization.data), [organization.data, workspace])
   const draft = projection.garden
+  const mapEditor = useMapEditorAvailable()
   return <>
     <h1 className="sr-only">Visão geral de {workspace.name}</h1>
     <GardenJourney garden={route.garden} sectors={organization.data?.sectors.length} beds={organization.data?.beds} crops={crops.data?.length} hasLayout={organization.data ? Boolean(draft.boundary || draft.elements.length > 0) : undefined} hasTerrain={organization.data ? Boolean(draft.boundary) : undefined} />
@@ -32,7 +34,7 @@ export function OverviewPage({ route }: { route: AppRoute }) {
       {projection.warnings.map((warning) => <p className="notice" role="status" key={warning}>{warning}</p>)}
       {crops.loading && <p role="status">Carregando plantios da cena…</p>}
       {crops.error && <Failure error={crops.error} />}
-      {organization.data && !organization.loading && !organization.error && (draft.boundary || draft.elements.length > 0 ? <GardenOverviewScene key={route.garden} gardenId={route.garden} garden={draft} crops={crops.data} sceneDate={on} heading={<><h2 id="garden-overview-title">Visão panorâmica da horta</h2><p>{workspace.name} · cena de {formatDate(on)}</p></>} actions={<a className="scene-hud-button" href={linkTo(route.garden, 'horta/mapa')}>Editar desenho</a>} legendNote={<p>Baixa, média e alta densidade são ilustrações da quantidade inicial por área ocupada; cada desenho pode representar várias plantas. Reposições não aumentam essa referência. Crescimento e colheita prevista dependem dos prazos configurados, sem confirmar maturidade. Posições e formas mostram a última configuração salva do mapa.</p>} /> : <div className="panel empty"><h2 id="garden-overview-title" className="text-[15px]">Visão panorâmica da horta</h2><p>Nenhum terreno salvo. Desenhe e salve a configuração da horta para vê-la aqui.</p><a className="action-link" href={linkTo(route.garden, 'horta/mapa')}>Abrir o mapa da horta</a></div>)}
+      {organization.data && !organization.loading && !organization.error && (draft.boundary || draft.elements.length > 0 ? <GardenOverviewScene key={route.garden} gardenId={route.garden} garden={draft} crops={crops.data} sceneDate={on} heading={<><h2 id="garden-overview-title">Visão panorâmica da horta</h2><p>{workspace.name} · cena de {formatDate(on)}</p></>} actions={mapEditor && <a className="scene-hud-button" href={linkTo(route.garden, 'horta/mapa')}>Editar desenho</a>} legendNote={<p>Baixa, média e alta densidade são ilustrações da quantidade inicial por área ocupada; cada desenho pode representar várias plantas. Reposições não aumentam essa referência. Crescimento e colheita prevista dependem dos prazos configurados, sem confirmar maturidade. Posições e formas mostram a última configuração salva do mapa.</p>} /> : <div className="panel empty"><h2 id="garden-overview-title" className="text-[15px]">Visão panorâmica da horta</h2>{mapEditor ? <><p>Nenhum terreno salvo. Desenhe e salve a configuração da horta para vê-la aqui.</p><a className="action-link" href={linkTo(route.garden, 'horta/mapa')}>Abrir o mapa da horta</a></> : <p>Nenhum terreno salvo. O desenho é feito em um computador ou tablet; setores e canteiros podem ser cadastrados pelo menu.</p>}</div>)}
     </section>
   </>
 }

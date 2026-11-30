@@ -30,8 +30,12 @@
   p { @apply mb-3 text-sm leading-relaxed; }
   small { @apply text-xs leading-relaxed text-horta-muted; }
   label { @apply flex flex-col gap-1.5 text-[13px] leading-snug font-medium; }
-  input, select, textarea { @apply block min-h-11 w-full min-w-0 rounded-md border border-[#c9d4cc] bg-white px-3 py-2 text-sm font-normal text-horta-ink; }
+  /* 16 px no celular: o Safari do iPhone amplia a página ao focar campos com fonte menor. */
+  input, select, textarea { @apply block min-h-11 w-full min-w-0 rounded-md border border-[#c9d4cc] bg-white px-3 py-2 text-base font-normal text-horta-ink sm:text-sm; }
   textarea { @apply resize-y; }
+  /* Safari do iPhone: datas mantêm a largura do campo, alinhamento à esquerda e a altura padrão mesmo vazias. */
+  input:is([type=date], [type=datetime-local], [type=time], [type=month]) { @apply text-left; -webkit-appearance: none; appearance: none; }
+  input::-webkit-date-and-time-value { @apply min-h-[1.5em] text-left; }
   input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { @apply border-[#9fb0a5]; }
   input:disabled, select:disabled, textarea:disabled { @apply bg-horta-canvas text-horta-muted; }
   [aria-invalid=true] { @apply border-horta-danger; }
@@ -99,14 +103,18 @@
   .workspace-content { @apply flex min-w-0 flex-col bg-white; }
   /* Mesma altura (h-14) da marca no menu lateral, para as bordas inferiores ficarem alinhadas. */
   .workspace-header { @apply flex h-14 min-w-0 shrink-0 items-center gap-3 border-b border-horta-line bg-[#f9faf6] px-3 sm:px-5; }
+  /* Sem menu lateral, o cabeçalho (menu e conta) acompanha a rolagem; âncoras e foco param abaixo dele. */
+  .workspace-header { @apply max-lg:sticky max-lg:top-0 max-lg:z-30; }
+  html:has(.workspace-header) { @apply max-lg:scroll-pt-16; }
   /* Select com rótulo interno: a borda fica no conjunto e o rótulo continua associado ao controle. */
-  .select-inline { @apply relative flex min-h-11 w-full min-w-0 flex-row items-center gap-0 rounded-md border border-[#c9d4cc] bg-white text-sm transition-colors hover:border-[#9fb0a5]; }
+  .select-inline { @apply relative flex min-h-11 w-full min-w-0 flex-row items-center gap-0 rounded-md border border-[#c9d4cc] bg-white text-base transition-colors hover:border-[#9fb0a5] sm:text-sm; }
   .select-inline:focus-within { @apply border-horta-forest outline-2 outline-offset-0 outline-horta-focus/70; }
   .select-inline:has(select:disabled) { @apply bg-horta-canvas hover:border-[#c9d4cc]; }
   .select-inline-label { @apply shrink-0 border-r border-horta-line py-1 pr-2.5 pl-3 text-[11px] leading-4 font-semibold tracking-wide text-horta-muted uppercase; }
   .select-inline select { @apply min-h-[42px] flex-1 border-0 bg-transparent font-medium shadow-none hover:border-0 focus-visible:outline-none; }
   .garden-picker { @apply min-w-0; }
-  .workspace-content main { @apply w-full flex-1 px-4 py-5 sm:px-5 xl:px-6; min-height: 70vh; }
+  /* Nomes, identificadores e URLs longos quebram linha em vez de alargar a página. */
+  .workspace-content main { @apply w-full flex-1 px-4 py-5 break-words sm:px-5 xl:px-6; min-height: 70dvh; }
   .workspace-content main > * { @apply max-w-[1400px]; }
   .workspace-wide .workspace-content main > * { @apply max-w-none; }
   .workspace-footer { @apply w-full shrink-0; }
@@ -133,6 +141,12 @@
   [data-slot=data-grid-table] thead tr > th { @apply border-t; }
   [data-slot=data-grid-table] tbody tr:not(:last-child) > td { @apply border-b; }
   .garden-grid-row > td { @apply border-horta-line text-sm; }
+  /* No celular, as larguras fixas das colunas (desktop) dão lugar à largura da tela: nome flexível e situação compacta. */
+  @media (width < 40rem) {
+    .garden-data-grid [data-slot=data-grid-table] { width: 100% !important; }
+    .garden-data-grid [data-slot=data-grid-table] :is(th, td):first-child { width: auto !important; }
+    .garden-data-grid [data-slot=data-grid-table] :is(th, td):last-child { width: 7rem !important; }
+  }
   .garden-grid-tab-bar { @apply flex items-center border-y border-horta-line bg-[#f9faf6]; }
   .garden-grid-tab-bar .garden-grid-refresh { @apply size-11 rounded-none border-e border-horta-line text-horta-forest hover:bg-horta-soft; }
   .garden-status-pill { @apply inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs leading-5 font-semibold whitespace-nowrap; }
@@ -149,7 +163,7 @@
   .garden-switcher-label { @apply block text-[10px] leading-3 font-semibold tracking-wider text-horta-muted uppercase; }
   .garden-switcher-name { @apply block truncate text-sm leading-5 font-semibold text-horta-ink; }
   .garden-switcher-chevron { @apply size-4 shrink-0 text-horta-muted; }
-  .garden-switcher-select { @apply absolute inset-0 m-0 h-full min-h-0 w-full cursor-pointer appearance-none border-0 p-0 opacity-0; }
+  .garden-switcher-select { @apply absolute inset-0 m-0 h-full min-h-0 w-full cursor-pointer appearance-none border-0 p-0 text-base opacity-0; }
   .garden-switcher-select:disabled { @apply cursor-not-allowed; }
   /* Conta no cabeçalho: avatar, nome e perfil num gatilho compacto; o menu repete a identificação com e-mail. */
   .account-trigger { @apply flex h-11 min-h-0 shrink-0 items-center gap-2.5 rounded-lg border border-transparent bg-transparent py-0 pr-2 pl-1 text-horta-ink shadow-none transition-colors hover:border-horta-line hover:bg-white data-[state=open]:border-horta-line data-[state=open]:bg-white; }
@@ -336,7 +350,8 @@
   .form-section-fields:has(> label:nth-child(4):last-child) { @apply sm:grid-cols-2 @5xl:grid-cols-2; }
   /* Unidade dentro do campo, à direita; o texto digitado não passa por baixo dela. */
   .input-with-unit { @apply relative block; }
-  .input-with-unit > input { @apply pr-12 tabular-nums; }
+  /* Espaço para a unidade mais longa (R$/m³, L/min) sem cobrir o valor digitado. */
+  .input-with-unit > input { @apply pr-[4.5rem] tabular-nums; }
   .input-unit { @apply pointer-events-none absolute inset-y-0 right-0 flex items-center border-l border-horta-line px-3 text-xs font-medium text-horta-muted; }
   .form-repeat { @apply border-t border-horta-line pt-4; }
   .form-repeat > h3 { @apply mt-0 text-horta-forest; }
@@ -348,6 +363,8 @@
   .editor-panel fieldset fieldset { @apply mt-1; }
   .editor-actions { @apply sticky bottom-0 z-10 mt-6 flex flex-wrap justify-end gap-2 border-t border-horta-line bg-white/95 py-3 backdrop-blur-sm; }
   .editor-actions button { @apply flex-1 sm:flex-none; }
+  /* Com o teclado do celular aberto, o campo focado e seu erro não ficam sob a barra fixa de ações. */
+  .editor-panel :is(input, select, textarea, [role=alert]) { scroll-margin-bottom: 6rem; }
   .form-section-title { @apply col-span-full mt-3 mb-1 border-b border-horta-line pb-2 text-sm; }
   .form-panel { @apply max-w-4xl; }
   .form-panel .hint { @apply mt-2; }
@@ -416,6 +433,15 @@
   .segmented { @apply inline-flex rounded-md border border-horta-line bg-white p-0.5; }
   .segmented button { @apply min-h-8 rounded border-0 bg-transparent px-3 py-1 text-xs font-semibold text-horta-muted shadow-none hover:!bg-[#f1f4ed]; }
   .segmented button[aria-pressed=true] { @apply !bg-horta-forest text-white; }
+  /*
+   * Telas de toque: alvos compactos do desktop passam a 44 px. O ajuda (?) mantém o desenho e amplia só a área de toque.
+   * Editor do mapa e panorama ficam fora deste ajuste.
+   */
+  @media (pointer: coarse) {
+    :is(.account-item, .menu-item, .nav-link, .nav-page, .record-tab, .segmented button, .org-collection-link, .org-create-compact, .org-row-quick, .feedback.success .text-button, .feedback .feedback-field, .cycle-record-actions .action-link, .bed-crop-actions .action-link) { min-height: 2.75rem !important; }
+    .help-button { @apply relative; }
+    .help-button::after { @apply absolute -inset-2 content-['']; }
+  }
   /* Irrigação: consumo e registros empilhados em largura total; indicadores compactos. */
   .irrigation-overview { @apply grid gap-5; }
   .consumption-panel .stat-value { @apply text-2xl leading-tight; }
@@ -804,7 +830,7 @@
   .interactive-mandala-preview-shape { fill: rgba(192, 138, 75, .08); stroke: #c08a4b; stroke-width: 1.5; stroke-dasharray: 5 4; opacity: .95; }
   .interactive-modal-backdrop { @apply fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#21352a]/40 px-4 py-8; }
   .interactive-mandala-modal { @apply w-full max-w-3xl rounded-lg border border-horta-line bg-white p-5 text-horta-ink shadow-xl sm:p-6; }
-  .interactive-properties-popover { @apply fixed z-40 w-[min(320px,calc(100vw-24px))] max-h-[calc(100vh-24px)] overflow-y-auto rounded-xl border border-[#cddbc8] bg-white/95 shadow-2xl backdrop-blur-sm; }
+  .interactive-properties-popover { @apply fixed z-40 w-[min(320px,calc(100vw-24px))] max-h-[calc(100dvh-24px)] overflow-y-auto rounded-xl border border-[#cddbc8] bg-white/95 shadow-2xl backdrop-blur-sm; }
   .interactive-properties-header { @apply sticky top-0 z-10 flex items-start justify-between gap-3 border-b border-horta-line bg-gradient-to-br from-[#f4f8ef]/95 to-white/95 px-4 py-4; }
   .interactive-properties-header h2 { @apply mt-1 mb-1 text-lg text-horta-forest; }
   .interactive-properties-header p { @apply m-0 max-w-md text-xs text-horta-muted; }
@@ -1030,7 +1056,7 @@
  */
 @layer components {
   .workspace-content main > .main-inner { @apply rounded-2xl border border-horta-line bg-white p-4 shadow-[0_1px_2px_rgb(28_73_57/0.06),0_14px_36px_-20px_rgb(28_73_57/0.3)] sm:p-6 lg:px-8 lg:py-7; }
-  @media (width < 40rem) { .workspace-content main > .main-inner { @apply -mx-4 rounded-none border-x-0; } }
+  @media (width < 40rem) { .workspace-content main > .main-inner { @apply -mx-4 w-auto rounded-none border-x-0; } }
 
   .main-inner .page-context { @apply mb-5; }
   .main-inner .page-heading { @apply mb-5; }

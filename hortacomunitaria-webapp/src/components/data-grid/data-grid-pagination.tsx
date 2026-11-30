@@ -38,7 +38,8 @@ function DataGridPagination(props: DataGridPaginationProps) {
 
   const mergedProps: DataGridPaginationProps = { ...defaultProps, ...props };
 
-  const btnBaseClasses = 'size-7 p-0 text-sm';
+  // 32 px com mouse; 44 px em telas de toque (mesmo padrão do PageNavigator).
+  const btnBaseClasses = 'size-8 min-h-8 p-0 text-sm pointer-coarse:size-11 pointer-coarse:min-h-11';
   const btnArrowClasses = btnBaseClasses + ' rtl:transform rtl:rotate-180';
   const pageIndex = table.getState().pagination.pageIndex;
   const pageSize = table.getState().pagination.pageSize;
@@ -150,7 +151,7 @@ function DataGridPagination(props: DataGridPaginationProps) {
               table.setPageSize(newPageSize);
             }}
           >
-            <SelectTrigger aria-label="Itens por página" className="w-fit" size="sm">
+            <SelectTrigger aria-label="Itens por página" className="w-fit pointer-coarse:h-11 pointer-coarse:text-base" size="sm">
               <SelectValue placeholder={`${pageSize}`} />
             </SelectTrigger>
             <SelectContent side="top" className="min-w-[50px] bg-white">

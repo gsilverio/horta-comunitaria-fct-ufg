@@ -5,6 +5,7 @@ import { areaHomePage, areaOf, linkTo, navigationGroups, pageMeta } from '../rou
 import type { AppRoute, PageKey } from '../routes/routes'
 import { Icon } from './Icon'
 import { terrainBlocks, useTerrainRequirement } from '../features/organization/hooks/useTerrainRequirement'
+import { useMapEditorAvailable } from '../hooks/useMapEditorAvailable'
 
 /** Altura mínima da lista de páginas (três itens) antes de o menu inteiro passar a rolar. */
 const MIN_PAGES_HEIGHT = 120
@@ -48,7 +49,9 @@ export function Navigation({ route, onNavigate, gardenSwitcher }: { route: AppRo
   const current = areaOf(route.page)?.id ?? (route.scope === 'gardens' ? 'horta' : undefined)
   // Com a área Horta aberta, Setores e Canteiros mostram cadeado enquanto a horta não tem terreno.
   const terrain = useTerrainRequirement(current === 'horta' && route.scope === 'garden' ? route.garden : '', `${route.page}/${route.id}`)
-  const locked = terrainBlocks(terrain.data)
+  // Sem o editor do mapa (celular), setores e canteiros ficam liberados mesmo sem terreno.
+  const mapEditor = useMapEditorAvailable()
+  const locked = mapEditor && terrainBlocks(terrain.data)
   const preserve = route.page === 'horta/mapa' ? 'true' : undefined
   return <nav className="primary-navigation" aria-label="Áreas da aplicação">
     {gardenSwitcher && <div className="nav-garden">{gardenSwitcher}</div>}

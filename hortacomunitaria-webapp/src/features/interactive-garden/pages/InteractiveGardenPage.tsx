@@ -27,6 +27,8 @@ import { useAuth } from '../../auth/hooks/useAuth'
 import { createGardenProjection } from '../projection'
 import type { InteractiveOrganization } from '../projection'
 import { interactiveGardenApi } from '../services/interactiveGardenApi'
+import { MobileMapNotice } from '../components/MobileMapNotice'
+import { isMapEditorAvailable } from '../../../hooks/useMapEditorAvailable'
 
 interface Viewport {
   width: number
@@ -294,6 +296,9 @@ export function InteractiveGardenPage({ route }: { route: AppRoute }) {
   const load = useCallback((signal: AbortSignal) => interactiveGardenApi.get(route.garden, on, signal), [on, route.garden])
   const organization = useRemote(`${route.garden}/${on}`, load)
   const projection = useMemo(() => createGardenProjection(workspace, organization.data), [organization.data, workspace])
+  // Decidido ao abrir a página: girar o aparelho não desmonta um editor já aberto nem descarta seu estado.
+  const [compact] = useState(() => !isMapEditorAvailable())
+  if (compact) return <MobileMapNotice garden={route.garden} />
   if (organization.loading) return <section className="panel" aria-live="polite"><p role="status">Carregando a horta, setores e canteiros…</p></section>
   return <>
     {organization.error && <Failure error={organization.error} />}
