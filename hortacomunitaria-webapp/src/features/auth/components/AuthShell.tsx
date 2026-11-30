@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import type { ReactNode } from 'react'
 import { Eye, EyeOff } from 'lucide-react'
-import loginBackground from '../../../assets/login-garden-pixel.svg'
+import loginBackground from '../../../assets/login-garden-vector.svg'
 
 /** Moldura das telas sem sessão (entrar e troca obrigatória de senha). */
 export function AuthShell({ title, description, children }: { title: string; description: string; children: ReactNode }) {
-  // Fundo decorativo em pixel art (horta com canteiros, cerca e regador); o cartão mantém a leitura sobre a cena.
+  // Fundo decorativo em ilustração vetorial (amanhecer na horta: ipê-amarelo, pessoas cuidando das fileiras de cultivo); o cartão mantém a leitura sobre a cena.
   return <main id="main-content" className="flex min-h-dvh items-center justify-center bg-horta-canvas bg-cover bg-bottom bg-no-repeat px-4 py-10"
     style={{ backgroundImage: `url(${loginBackground})` }}>
     <section className="w-full max-w-sm rounded-lg border border-horta-line bg-white/95 p-6 shadow-[0_24px_48px_-20px_rgb(28_73_57/0.55)] backdrop-blur-sm sm:p-8" aria-labelledby="auth-title">
