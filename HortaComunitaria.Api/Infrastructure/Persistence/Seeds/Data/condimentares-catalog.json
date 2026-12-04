@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "title": "Sobre as espécies — levantamento das espécies condimentares iniciais da horta FCT/UFG",
+    "receivedAt": "2026-12-04",
+    "note": "Identificação, família e propagação vêm do levantamento. Cultivar e origem do material permanecem a confirmar conforme o material adquirido ou recebido."
+  },
+  "species": [
+    {
+      "key": "manjericao",
+      "commonName": "Manjericão",
+      "scientificName": "Ocimum basilicum",
+      "family": "Lamiaceae",
+      "imageQuery": "intitle:\"Ocimum basilicum\" green leaves -Cinnamon -purple -seeds -MHNT -flower",
+      "description": "Lamiaceae; Ocimum basilicum L. Propagação por sementes e estaquia de ramos. Há evidência regional de cultivo (UnB, Fazenda Água Limpa/DF; Horto de Plantas Bioativas da Emater, Goiânia), mas material e manejo ainda precisam ser avaliados na FCT. Cultivar a confirmar conforme o material adquirido ou recebido; 'Maria Bonita' é documentada para o Nordeste e não deve ser atribuída às mudas sem comprovação.",
+      "visualGrowth": {
+        "growthDays": 23,
+        "harvestDays": 45,
+        "reference": "Jannuzzi et al. Manejo de corte de manjericão em três épocas de colheitas no Distrito Federal. Embrapa Recursos Genéticos e Biotecnologia, Boletim de Pesquisa 352, 2019: colheitas aos 45, 90 e 135 dias após o plantio no campo; usado o primeiro corte."
+      }
+    },
+    {
+      "key": "salsa",
+      "commonName": "Salsa",
+      "scientificName": "Petroselinum crispum",
+      "family": "Apiaceae",
+      "imageQuery": "Petroselinum crispum parsley plant",
+      "description": "Apiaceae; Petroselinum crispum (Mill.) Fuss, também chamada salsinha. Propagação por sementes, diretamente no canteiro ou para produção de mudas. Ensaio da UnB em Brasília (2017, TCC) indicou 'Graúda Portuguesa' como candidata para avaliação inicial, sem garantia de desempenho em Goiânia. Cultivar a confirmar pelo rótulo ou documento do fornecedor.",
+      "visualGrowth": {
+        "growthDays": 33,
+        "harvestDays": 65,
+        "reference": "Catálogo Brasileiro de Hortaliças. Embrapa Hortaliças/Sebrae, 2010, p. 54: início da colheita 60–70 dias após o plantio; usado o ponto médio."
+      }
+    },
+    {
+      "key": "oregano",
+      "commonName": "Orégano",
+      "scientificName": "Origanum vulgare",
+      "family": "Lamiaceae",
+      "imageQuery": "Origanum vulgare plant",
+      "description": "Lamiaceae; Origanum vulgare L. Propagação por sementes ou estaquia. Há orientação técnica de cultivo, mas não ensaio regional que recomende cultivar ou desempenho na FCT: espécie a avaliar em implantação piloto, com identidade botânica conferida. Cultivar a confirmar.",
+      "visualGrowth": {
+        "growthDays": 40,
+        "harvestDays": 80,
+        "reference": "Pereira; Santos. Plantas condimentares: cultivo e utilização. Embrapa Agroindústria Tropical, Documentos 161, 2013, Tabela 3 (p. 40–41): ciclo de 80 dias no horto da unidade."
+      }
+    },
+    {
+      "key": "alecrim",
+      "commonName": "Alecrim",
+      "scientificName": "Salvia rosmarinus",
+      "family": "Lamiaceae",
+      "imageQuery": "intitle:\"Rosmarinus officinalis\" plant -MHNT -seeds -Köhler -illustration",
+      "description": "Lamiaceae; Salvia rosmarinus Spenn., sinônimo amplamente utilizado Rosmarinus officinalis L. Propagação por sementes ou estaquia de ramos; a estaquia tem respaldo experimental. Há registro documental de cultivo em Goiânia, mas não de rendimento produtivo ou cultivar superior para a FCT. Cultivar a confirmar.",
+      "visualGrowth": null
+    },
+    {
+      "key": "alho-social",
+      "commonName": "Alho-social",
+      "scientificName": "Tulbaghia violacea",
+      "family": "Amaryllidaceae",
+      "imageQuery": "Tulbaghia violacea",
+      "description": "Amaryllidaceae; Tulbaghia violacea Harv. Propagação por sementes e divisão de touceiras. Há descrição botânica e orientação de cultivo institucional, mas não ensaio produtivo em Goiás ou no DF: potencial de cultivo a verificar localmente, sem considerá-la validada para o Cerrado. Cultivar a confirmar.",
+      "visualGrowth": null
+    }
+  ]
+}

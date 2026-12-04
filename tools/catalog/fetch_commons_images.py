@@ -1,6 +1,6 @@
 """Prepara imagens offline via Action API. Reexecutar preserva escolhas existentes.
 
-Uso: python tools/catalog/fetch_commons_images.py [chave ...]
+Uso: python tools/catalog/fetch_commons_images.py [--catalog embrapa|condimentares] [chave ...]
 As imagens são ilustrativas, nunca comprovam a identidade de uma cultivar.
 """
 import base64
@@ -40,12 +40,19 @@ def get(url):
 def plain(value):
     return html.unescape(re.sub('<[^>]+>', '', value)).strip()
 
-catalog = json.loads((DATA/'embrapa-catalog.json').read_text(encoding='utf-8'))
-target = DATA/'commons-images.json'
+# Cada carga editorial tem seu manifesto e seu pacote de imagens.
+CATALOGS = {'embrapa': ('embrapa-catalog.json', 'commons-images.json'), 'condimentares': ('condimentares-catalog.json', 'condimentares-images.json')}
+args = sys.argv[1:]
+name = 'embrapa'
+if args[:1] == ['--catalog']:
+    name, args = args[1], args[2:]
+manifest_file, images_file = CATALOGS[name]
+catalog = json.loads((DATA/manifest_file).read_text(encoding='utf-8'))
+target = DATA/images_file
 images = json.loads(target.read_text(encoding='utf-8')) if target.exists() else {}
 for species in catalog['species']:
     key = species['key']
-    if sys.argv[1:] and key not in sys.argv[1:]: continue
+    if args and key not in args: continue
     if key in images: continue
     overrides = {
         'abobora-hibrida': '"Tetsukabuto"',
@@ -81,7 +88,7 @@ for species in catalog['species']:
         picture.convert('RGB').save(output,format='JPEG',quality=82,optimize=True)
         data=output.getvalue()
         if len(data)>180_000: continue
-        images[key]=dict(base64=base64.b64encode(data).decode('ascii'),mimeType='image/jpeg',sha256=hashlib.sha256(data).hexdigest(),sourceUrl=info['descriptionurl'],downloadUrl=url,title=page['title'],author=value('Artist'),license=license_name,licenseUrl=value('LicenseUrl') or ('https://creativecommons.org/publicdomain/zero/1.0/' if license_name=='CC0' else 'https://commons.wikimedia.org/wiki/Commons:Public_domain'),attribution=value('Attribution') or value('Credit'),changes='Redimensionada até 480 px e recomprimida em JPEG; imagem ilustrativa do grupo, não da cultivar.',retrievedAt=datetime.now(timezone.utc).isoformat(),reviewed=False)
+        images[key]=dict(base64=base64.b64encode(data).decode('ascii'),mimeType='image/jpeg',sha256=hashlib.sha256(data).hexdigest(),sourceUrl=info['descriptionurl'],downloadUrl=url,title=page['title'],author=value('Artist'),license=license_name,licenseUrl=value('LicenseUrl') or ('https://creativecommons.org/publicdomain/zero/1.0/' if license_name=='CC0' else 'https://commons.wikimedia.org/wiki/Commons:Public_domain'),attribution=value('Attribution') or value('Credit'),changes='Redimensionada até 480 px e recomprimida em JPEG; imagem ilustrativa do grupo, não da cultivar.' if name=='embrapa' else 'Redimensionada até 480 px e recomprimida em JPEG; imagem ilustrativa da espécie, não do material plantado.',retrievedAt=datetime.now(timezone.utc).isoformat(),reviewed=False)
         target.write_text(json.dumps(images,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
         print(key, page['title'], license_name, len(data),flush=True)
         break
@@ -99,4 +106,4 @@ for index,species in enumerate(catalog['species']):
     draw.text((x,y+127),species['key'],fill='black')
 folder=ROOT/'tmp/catalog'
 folder.mkdir(parents=True,exist_ok=True)
-preview.save(folder/'commons-review.jpg')
+preview.save(folder/('commons-review.jpg' if name=='embrapa' else f'{name}-review.jpg'))

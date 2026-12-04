@@ -22,7 +22,12 @@
     "embrapa-2023:pimenta-baccatum": "pimenta-baccatum",
     "embrapa-2023:repolho": "repolho",
     "embrapa-2023:tomate": "tomate",
-    "embrapa-2023:batata": "batata"
+    "embrapa-2023:batata": "batata",
+    "fct-condimentares:manjericao": "manjericao",
+    "fct-condimentares:salsa": "salsa",
+    "fct-condimentares:oregano": "oregano",
+    "fct-condimentares:alecrim": "alecrim",
+    "fct-condimentares:alho-social": "alho-social"
   },
   "cultivars": {
     "embrapa-2023:page-10": {
@@ -711,6 +716,31 @@
       "seedling": "/assets/pixel-garden/crops/generic-seedling.svg",
       "growing": "/assets/pixel-garden/crops/generic-growing.svg",
       "harvest": "/assets/pixel-garden/crops/generic-harvest.svg"
+    },
+    "manjericao": {
+      "seedling": "/assets/pixel-garden/crops/manjericao-seedling.svg",
+      "growing": "/assets/pixel-garden/crops/manjericao-growing.svg",
+      "harvest": "/assets/pixel-garden/crops/manjericao-harvest.svg"
+    },
+    "salsa": {
+      "seedling": "/assets/pixel-garden/crops/salsa-seedling.svg",
+      "growing": "/assets/pixel-garden/crops/salsa-growing.svg",
+      "harvest": "/assets/pixel-garden/crops/salsa-harvest.svg"
+    },
+    "oregano": {
+      "seedling": "/assets/pixel-garden/crops/oregano-seedling.svg",
+      "growing": "/assets/pixel-garden/crops/oregano-growing.svg",
+      "harvest": "/assets/pixel-garden/crops/oregano-harvest.svg"
+    },
+    "alecrim": {
+      "seedling": "/assets/pixel-garden/crops/alecrim-seedling.svg",
+      "growing": "/assets/pixel-garden/crops/alecrim-growing.svg",
+      "harvest": "/assets/pixel-garden/crops/alecrim-harvest.svg"
+    },
+    "alho-social": {
+      "seedling": "/assets/pixel-garden/crops/alho-social-seedling.svg",
+      "growing": "/assets/pixel-garden/crops/alho-social-growing.svg",
+      "harvest": "/assets/pixel-garden/crops/alho-social-harvest.svg"
     },
     "alface-page-14": {
       "seedling": "/assets/pixel-garden/crops/alface-page-14-seedling.svg",

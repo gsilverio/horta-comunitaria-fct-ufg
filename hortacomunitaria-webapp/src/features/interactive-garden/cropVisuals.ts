@@ -60,6 +60,8 @@ export function cropAsset(crop: GardenCrop) {
     'Lens culinaris': 'lentilha', 'Sinapis alba': 'mostarda', 'Capsicum annuum': 'pimenta-annuum',
     'Capsicum chinense': 'pimenta-chinense', 'Capsicum baccatum': 'pimenta-baccatum',
     'Arracacia xanthorrhiza': 'mandioquinha', 'Cucurbita moschata': 'abobora',
+    'Ocimum basilicum': 'manjericao', 'Petroselinum crispum': 'salsa', 'Origanum vulgare': 'oregano',
+    'Salvia rosmarinus': 'alecrim', 'Rosmarinus officinalis': 'alecrim', 'Tulbaghia violacea': 'alho-social',
   }
   const key = variant?.asset ?? (crop.speciesCatalogKey ? speciesKeys[crop.speciesCatalogKey] : undefined)
     ?? (crop.scientificName ? scientificKeys[crop.scientificName] : undefined) ?? 'generic'

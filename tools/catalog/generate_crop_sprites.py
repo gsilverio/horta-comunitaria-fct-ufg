@@ -9,7 +9,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT/'hortacomunitaria-webapp/public/assets/pixel-garden/crops'
 OUT.mkdir(parents=True, exist_ok=True)
-catalog = json.loads((ROOT/'HortaComunitaria.Api/Infrastructure/Persistence/Seeds/Data/embrapa-catalog.json').read_text(encoding='utf-8'))
+DATA = ROOT/'HortaComunitaria.Api/Infrastructure/Persistence/Seeds/Data'
+catalog = json.loads((DATA/'embrapa-catalog.json').read_text(encoding='utf-8'))
+herbs = json.loads((DATA/'condimentares-catalog.json').read_text(encoding='utf-8'))
 PROFILES = {
     'abobora': ('vine','#dc9d43'), 'abobora-hibrida': ('vine','#5a783c'),
     'alface': ('leaf','#9dce59'), 'alho': ('bulb','#eee1c5'),
@@ -23,6 +25,10 @@ PROFILES = {
     'pimenta-annuum': ('pepper','#d64d3f'), 'pimenta-baccatum': ('pepper','#de6745'),
     'repolho': ('cabbage','#9bbd75'), 'tomate': ('tomato','#dd5146'),
     'batata': ('tuber','#bb946c'), 'generic': ('leaf','#90b65d'),
+    # Condimentares da carga própria da horta (fct-condimentares).
+    'manjericao': ('basil','#4f9a3c'), 'salsa': ('parsley','#3f8a35'),
+    'oregano': ('oregano','#c58ab8'), 'alecrim': ('rosemary','#7c95c9'),
+    'alho-social': ('tulbaghia','#b28ad8'),
 }
 # Cores expressamente descritas nas respectivas fichas do livro. Sem diferença
 # comprovada, a cultivar reutiliza o sprite da espécie e o manifesto informa isso.
@@ -42,6 +48,55 @@ def sprite(family, color, stage):
     box(10,35,12,2,'#00000022'); box(12,34,8,1,'#5b442e')
     if stage=='seedling':
         box(15,26,2,9,'#447342');leaf(8,26,8,4,color if family=='leaf' else '#659d4e');leaf(17,23,7,4);box(16,25,1,3,'#9fc66a')
+    elif family=='basil':
+        # Folhas largas e ovais em pares opostos; na colheita, ponteiros com espigas brancas.
+        box(15,14,2,20,'#3f6d34')
+        for y,size in ((28,8),(23,7),(18,6)):
+            leaf(15-size,y,size,5,color);leaf(17,y-1,size,5,color)
+        leaf(13,12,6,4,color)
+        if stage=='harvest':
+            for x,top in ((10,9),(15,5),(21,9)):
+                box(x,top+6,1,22-top,'#3f6d34')
+                for y in range(top,top+6,2):box(x-1,y,3,1,'#f6f1e4');box(x,y+1,1,1,'#8fae6c')
+                box(x,top-1,1,1,'#d9cfe9')
+    elif family=='parsley':
+        # Touceira de pecíolos finos com folíolos recortados.
+        for x,top in ((9,18),(13,14),(17,13),(21,17),(15,20)):
+            box(x,top+3,1,34-top-3,'#4d8a3c')
+            for dx,dy in ((-2,0),(1,0),(-1,-2),(0,2),(-2,3),(1,3)):
+                box(x+dx,top+dy,2,2,color)
+            box(x,top+1,1,1,'#8cc163')
+        if stage=='harvest':
+            for x,top in ((6,22),(24,21),(11,10),(20,9)):
+                box(x,top+3,1,34-top-3,'#4d8a3c')
+                for dx,dy in ((-2,0),(1,0),(-1,-2),(0,2)):box(x+dx,top+dy,2,2,'#36782f')
+    elif family=='oregano':
+        # Moita baixa de folhas pequenas e arredondadas; flores rosadas em panículas na colheita.
+        for x,y in ((7,30),(10,27),(14,29),(18,27),(22,30),(12,24),(17,23),(9,21),(20,21),(14,19)):
+            box(x,y,3,2,'#5f9447');box(x+1,y-1,1,1,'#7fb15a')
+        for x in (10,15,20):box(x,20,1,14,'#56743b')
+        if stage=='harvest':
+            for x,y in ((8,13),(13,10),(18,12),(22,15)):
+                box(x,y+2,1,6,'#6b6f3e');box(x-1,y,3,2,color);box(x,y-1,1,1,color);box(x-2,y+1,1,1,'#e3b7d6')
+    elif family=='rosemary':
+        # Ramos eretos e lenhosos com folhas aciculares; flores azul-claras na colheita.
+        for x,top in ((10,12),(14,8),(18,10),(22,14)):
+            box(x,top,1,34-top,'#6a5a3d')
+            for y in range(top+1,32,2):
+                box(x-2,y,2,1,'#4f7c55');box(x+1,y+1,2,1,'#5f8f64')
+        if stage=='harvest':
+            for x,y in ((9,14),(15,10),(13,18),(19,13),(23,17),(20,22)):box(x,y,2,1,color);box(x,y-1,1,1,'#b6c6ea')
+    elif family=='tulbaghia':
+        # Touceira de folhas estreitas em fita; hastes com umbelas lilases na colheita.
+        for x,top,lean in ((8,22,-1),(11,18,0),(14,16,0),(17,17,1),(20,20,1),(23,24,1)):
+            for y in range(top,34):box(x+(lean if y<top+4 else 0),y,1,1,'#5c8f4a')
+        if stage=='harvest':
+            for x,top in ((12,6),(19,8)):
+                box(x,top+2,1,32-top-2,'#6f9a55')
+                for dx,dy in ((-2,0),(0,-1),(2,0),(-1,1),(1,1),(-3,2),(3,2)):box(x+dx,top+dy,1,1,color)
+                box(x,top,1,1,'#efe3f8')
+        elif stage=='growing':
+            box(15,12,1,6,'#6f9a55');box(14,11,3,1,'#d9c6ea')
     elif family in ('leaf','cabbage','flower'):
         leaf(6,27,11,6);leaf(15,27,11,6);leaf(8,22,9,8);leaf(16,21,8,8)
         if stage=='harvest':
@@ -111,6 +166,8 @@ for species in catalog['species']:
         if page in OVERRIDES:
             asset=f'{key}-page-{page}';emit(asset,PROFILES[key][0],OVERRIDES[page])
         cultivars[f'embrapa-2023:page-{page}']={'asset':asset,'sharedWithSpecies':page not in OVERRIDES,'sourcePage':page}
-data={'species':{'embrapa-2023:'+s['key']:s['key'] for s in catalog['species']},'cultivars':cultivars,'assets':assets}
+species_map={'embrapa-2023:'+s['key']:s['key'] for s in catalog['species']}
+species_map.update({'fct-condimentares:'+s['key']:s['key'] for s in herbs['species']})
+data={'species':species_map,'cultivars':cultivars,'assets':assets}
 (ROOT/'hortacomunitaria-webapp/src/features/interactive-garden/crop-assets.json').write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 print(len(assets)*3,'sprites;',len(cultivars),'cultivares mapeadas')

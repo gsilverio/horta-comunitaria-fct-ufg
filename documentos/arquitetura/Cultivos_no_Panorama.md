@@ -92,7 +92,7 @@ No formulário contextual de plantio, uma prévia identifica a densidade visual 
 
 ## Assets e cultivares
 
-`tools/catalog/generate_crop_sprites.py` gera **102 SVGs próprios**, em grade inteira de 32 × 40 pixels: três fases para os 23 grupos do catálogo, um fallback genérico e 10 variações editoriais. Arquivos em `hortacomunitaria-webapp/public/assets/pixel-garden/crops/`, manifesto em `src/features/interactive-garden/crop-assets.json`.
+`tools/catalog/generate_crop_sprites.py` gera **117 SVGs próprios**, em grade inteira de 32 × 40 pixels: três fases para os 23 grupos do catálogo Embrapa, as 5 espécies condimentares da horta ([Catálogo de condimentares](Catalogo_Condimentares.md)), um fallback genérico e 10 variações editoriais. Arquivos em `hortacomunitaria-webapp/public/assets/pixel-garden/crops/`, manifesto em `src/features/interactive-garden/crop-assets.json`.
 
 Todas as 113 cultivares possuem mapeamento explícito. Cultivares sem diferença visual comprovada compartilham o asset da espécie e o inspetor informa isso. Overrides de tonalidade das alfaces das páginas 14/16/18 e pimentas das páginas 158/160/168/172/174/178/180 usam as características das fichas do livro; não afirmam distinguir todas as cultivares visualmente. O estágio inicial é simplificado e pode ser semelhante entre espécies.
 

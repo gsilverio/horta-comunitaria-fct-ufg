@@ -36,6 +36,16 @@ try
         await seed.RunAsync(cancellation.Token);
         return;
     }
+    if (args.Contains("--seed-condimentares", StringComparer.Ordinal))
+    {
+        // Comando administrativo explícito: espécies condimentares iniciais, sem servidor nem migrations.
+        using var seedScope = app.Services.CreateScope();
+        var seed = ActivatorUtilities.CreateInstance<HortaComunitaria.Api.Infrastructure.Persistence.Seeds.CondimentaresCatalogSeed>(seedScope.ServiceProvider);
+        using var cancellation = new CancellationTokenSource();
+        Console.CancelKeyPress += (_, e) => { e.Cancel = true; cancellation.Cancel(); };
+        await seed.RunAsync(cancellation.Token);
+        return;
+    }
     if (args.Contains("--bootstrap-admin", StringComparer.Ordinal))
     {
         // Comando administrativo explícito: cria o primeiro Adm sem iniciar servidor nem aplicar migrations.
