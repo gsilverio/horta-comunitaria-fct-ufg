@@ -65,4 +65,27 @@ $env:DOTNET_ENVIRONMENT = 'Development'
 dotnet run --project HortaComunitaria.Api --no-launch-profile -- --seed-condimentares
 ```
 
-Ao reexecutar, o comando inclui apenas as espécies ausentes. Se houver uma espécie manual com o mesmo nome comum ou científico, a carga inteira é desfeita até a conciliação. Em 04/12/2026, a pedido do responsável, a carga foi aplicada ao banco local `horta_demo`: foram criadas 5 espécies, e a reexecução não criou nenhuma.
+Ao reexecutar, o comando inclui apenas as espécies ausentes. Em 04/12/2026, a pedido do responsável, a carga foi aplicada ao banco local `horta_demo`: foram criadas 5 espécies, e a reexecução não criou nenhuma.
+
+### Cadastros manuais equivalentes
+
+Decisão do responsável em 04/12/2026, depois que a carga em produção encontrou Orégano e Alho-social cadastrados à mão, cada um com um ciclo de cultivo: o cadastro manual equivalente é **incorporado** ao catálogo, em vez de duplicado.
+
+A incorporação só acontece quando o cadastro é único e ativo, tem o mesmo nome comum e tem o mesmo binômio científico ou nenhum nome científico. Na comparação do binômio, a autoria é ignorada: *Origanum vulgare* L. equivale a *Origanum vulgare*.
+
+Quando isso acontece, o cadastro mantém o ID e os vínculos (ciclos, cultivares e favoritas). Ele recebe:
+
+- a chave `fct-condimentares:*`;
+- a imagem e a descrição editorial;
+- o nome científico do manifesto, se não tinha um;
+- os prazos visuais com fonte, só se ainda não tinha prazos configurados.
+
+A versão do cadastro avança, e a mudança entra em `audit_entries` como correção (`Corrected`). O registro guarda os valores anteriores e o motivo da incorporação, atribuído ao primeiro Adm ativo.
+
+A carga inteira continua sendo desfeita até a conciliação manual nestes casos:
+
+- homônimos;
+- nome científico divergente;
+- cadastro inativo.
+
+O comando informa quantas espécies criou e quantas incorporou.

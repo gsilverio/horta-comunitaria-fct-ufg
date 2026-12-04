@@ -49,6 +49,27 @@ public sealed class Species
         ImageBase64 = imageBase64;
         ImageMetadataJson = metadataJson;
     }
+    /// <summary>
+    /// Incorpora à carga revisada um cadastro manual já persistido, preservando identidade e vínculos.
+    /// Assume a descrição editorial e o nome científico ausente; prazos visuais só são preenchidos quando o cadastro ainda não os tem.
+    /// </summary>
+    internal void AdoptCatalog(string key, string imageBase64, string metadataJson, string? scientificName, string? description, DateTimeOffset at, int? growthDays, int? harvestDays)
+    {
+        if (!IsActive) throw new InvalidOperationException("Cadastro inativo não pode ser incorporado ao catálogo.");
+        var proposed = Create(CommonName, ScientificName ?? scientificName, description);
+        if (!proposed.IsSuccess) throw new InvalidOperationException(proposed.Error.Message);
+        if (VisualGrowthDays is null && VisualHarvestDays is null && VisualGrowthTiming.Validate(growthDays, harvestDays) is { } error)
+            throw new InvalidOperationException(error.Message);
+        InitializeCatalog(key, imageBase64, metadataJson);
+        ScientificName = proposed.Value.ScientificName;
+        Description = proposed.Value.Description;
+        if (VisualGrowthDays is null && VisualHarvestDays is null)
+        {
+            VisualGrowthDays = growthDays;
+            VisualHarvestDays = harvestDays;
+        }
+        Version++; UpdatedAt = at.ToUniversalTime();
+    }
     /// <summary>Disponibilidade para novos vínculos.</summary>
     public bool IsActive { get; private set; } = true;
     /// <summary>Versão esperada na edição.</summary>
