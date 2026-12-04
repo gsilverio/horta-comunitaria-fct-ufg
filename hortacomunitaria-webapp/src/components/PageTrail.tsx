@@ -37,7 +37,7 @@ export function PageTrail({ items }: { items: TrailItem[] }) {
   </div>
 }
 
-const actionLabels = { editar: 'Correção', configurar: 'Configuração', cultivar: 'Novo cultivo', plantar: 'Plantio', inativar: 'Inativação', fases: 'Fases visuais' } as const
+const actionLabels = { editar: 'Correção', configurar: 'Configuração', cultivar: 'Novo cultivo', plantar: 'Plantio', inativar: 'Inativação', fases: 'Fases visuais', duplicar: 'Duplicação', 'copiar-cultivos': 'Cópia de cultivos' } as const
 
 /** Caminho genérico das áreas (horta → área → página → registro). Catálogos não exibem a horta. */
 export function LocationTrail({ route, gardenName }: { route: AppRoute; gardenName?: string }) {

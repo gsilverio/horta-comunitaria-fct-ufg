@@ -5,7 +5,8 @@ import { EvidenceSection } from "../../evidence/pages/EvidenceSection"
 import { BedCultivation } from '../../cultivation/pages/BedCultivation'
 import { CultivationCycleForm } from '../../cultivation/components/CultivationCycleForm'
 import { BedPlantingPage } from '../../cultivation/pages/BedPlantingPage'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
+import { Copy } from 'lucide-react'
 import { RecordDetail } from '../../../components/RecordDetail'
 import { Failure } from '../../../components/Feedback'
 import { useGardenState } from '../../../hooks/useGardenState'
@@ -21,6 +22,9 @@ import { organizationBrowseApi } from '../services/organizationBrowseApi'
 import { BedForm } from '../components/BedForm'
 import { BedContext } from '../components/BedContext'
 import { BedSetupForm } from '../components/BedSetupForm'
+import { BedDuplicationPage } from './BedDuplicationPage'
+import { bedDuplicationApi } from '../services/bedDuplicationApi'
+import { SelectField } from '../../../components/Fields'
 import { BedRowAction } from '../components/BedRowAction'
 import { CatalogStatusFilter } from '../components/CatalogStatusFilter'
 import { OrganizationCollection, OrganizationHeading, OrganizationRow, OrganizationTrail } from '../components/OrganizationLayout'
@@ -43,8 +47,22 @@ function NewBed({ route, saved }: { route: AppRoute; saved: (message: string) =>
   if (sector.error) return <><OrganizationTrail current="Setor indisponível" /><Failure error={sector.error} /><a href={linkTo(route.garden, 'horta/setores')}>Voltar aos setores</a></>
   if (!sector.data?.isActive) return <p className="notice">Este setor está inativo. <a href={linkTo(route.garden, 'horta/setores')}>Escolher outro setor</a></p>
   return <><OrganizationTrail sector={sector.data} current="Novo canteiro" /><ol className="organization-path" aria-label="Etapas do cadastro"><li aria-current="step" className="font-semibold text-horta-forest">1. Identificação</li><li>2. Área e setor</li></ol>
+    <DuplicateChooser garden={route.garden} sectorId={sectorId} />
     <BedForm garden={route.garden} saved={record => { saved('Identificação salva. Complete a área e o setor.'); goTo(route.garden, 'horta/canteiros', record.id, new URLSearchParams({ sectorId }), 'configurar') }} cancel={() => goTo(route.garden, 'horta/setores', sectorId)} />
   </>
+}
+/** Atalho do cadastro: em vez de configurar do zero, começar de um canteiro já configurado com seus cultivos. */
+function DuplicateChooser({ garden, sectorId }: { garden: string; sectorId: string }) {
+  const load = useCallback((signal: AbortSignal) => bedDuplicationApi.activeBeds(garden, signal), [garden])
+  const beds = useRemote(`${garden}/active-beds`, load)
+  const [source, setSource] = useState('')
+  const choices = (beds.data ?? []).filter(bed => bed.configuration).map(bed => ({ id: bed.id, label: bed.name }))
+  if (beds.error) return <Failure error={beds.error} />
+  if (!beds.data || !choices.length) return null
+  return <section className="panel" aria-labelledby="duplicate-bed-title"><h2 id="duplicate-bed-title" className="mt-0">Duplicar um canteiro existente</h2><p className="muted">O novo canteiro recebe a mesma área, setor e cultivos em andamento do canteiro escolhido. Plantios não são copiados.</p>
+    <div className="flex flex-wrap items-end gap-3"><div className="min-w-60 flex-1"><SelectField name="duplicateSource" label="Canteiro de origem" value={source} change={setSource} options={choices} /></div>
+      <button type="button" className="secondary" disabled={!source} onClick={() => goTo(garden, 'horta/canteiros', source, new URLSearchParams({ sectorId }), 'duplicar')}><Copy aria-hidden="true" className="size-4" />Duplicar</button></div>
+  </section>
 }
 function BedList({ route }: { route: AppRoute }) {
   const garden = useGardenState()
@@ -85,10 +103,12 @@ function BedDetail({ route, saved }: { route: AppRoute; saved: (message: string)
   const plantingCycle = route.action === 'plantar' ? route.search.get('cycleId') : null
   if (plantingCycle && record && record.isActive && garden.isActive) return <><OrganizationTrail sector={sector.data} current={record.name} /><BedPlantingPage key={plantingCycle} garden={route.garden} bedId={record.id} cycleId={plantingCycle} saved={() => { saved('Plantio registrado neste canteiro.'); state.refresh(); detail() }} cancel={detail} /></>
   if (route.action === 'editar' && record) return <><OrganizationTrail sector={sector.data} current="Editar canteiro" /><BedForm garden={route.garden} original={record} saved={() => { saved('Canteiro atualizado.'); state.refresh(); detail() }} cancel={detail} /></>
+  if (route.action === 'duplicar' && record && record.isActive && garden.isActive) return <><OrganizationTrail sector={sector.data} current={`Duplicar ${record.name}`} /><BedDuplicationPage garden={route.garden} sourceId={record.id} sectorId={route.search.get('sectorId') ?? sectorId} saved={bedId => { saved('Canteiro duplicado com seus cultivos.'); goTo(route.garden, 'horta/canteiros', bedId) }} cancel={detail} /></>
+  if (route.action === 'copiar-cultivos' && record && record.isActive && garden.isActive) return <><OrganizationTrail sector={sector.data} current={record.name} /><BedDuplicationPage key={record.id} garden={route.garden} target={record} initialSourceId={route.search.get('origem') ?? ''} sectorId={sectorId} saved={() => { saved('Cultivos copiados para este canteiro.'); state.refresh(); detail() }} cancel={detail} /></>
   if (route.action === 'configurar' && record && record.isActive && garden.isActive) return <><OrganizationTrail sector={sector.data} current={record.name} /><BedSetupForm garden={route.garden} bed={record} sectorId={sectorId} saved={confirmed => { saved('Canteiro cadastrado.'); state.refresh(); goTo(route.garden, 'horta/canteiros', confirmed.id, new URLSearchParams({ sectorId: confirmed.sectorAssignment?.sectorId ?? sectorId })) }} cancel={detail} /></>
   return <><OrganizationTrail sector={sector.data} current={record?.name ?? 'Canteiro'} />
     {sector.error && <Failure error={sector.error} />}
-    <RecordDetail attachments={record && <EvidenceSection garden={route.garden} targetType="Bed" targetId={record.id} active={record.isActive} />} compact hideBack state={state} title={record?.name ?? 'Canteiro'} description={record ? bedSummary(record, sector.data?.name) : undefined} banner={record && canManage && record.isActive && garden.isActive && (!record.configuration || !record.sectorAssignment) ? <div className="next-step"><h3>Falta completar o cadastro</h3><p>Confirme a área e o setor para deixar este canteiro organizado.</p><a className="action-link" href={linkTo(route.garden, 'horta/canteiros', route.id, context(), 'configurar')}>Completar cadastro</a></div> : undefined} sections={record ? [{ id: 'cultivos', label: 'Cultivos', content: <BedCultivation garden={route.garden} bed={record} /> }, { id: 'vigencia', label: 'Área e setor', content: <BedContext garden={route.garden} bed={record} changed={state.refresh} /> }] : []} version={record?.version ?? 0} active={record?.isActive === true} catalog back={() => back ? go(back) : sectorId ? goTo(route.garden, 'horta/setores', sectorId) : goTo(route.garden, 'horta/canteiros')} edit={() => goTo(route.garden, 'horta/canteiros', route.id, context(), 'editar')} items={record ? [
+    <RecordDetail attachments={record && <EvidenceSection garden={route.garden} targetType="Bed" targetId={record.id} active={record.isActive} />} compact hideBack state={state} title={record?.name ?? 'Canteiro'} description={record ? bedSummary(record, sector.data?.name) : undefined} banner={record && canManage && record.isActive && garden.isActive && (!record.configuration || !record.sectorAssignment) ? <div className="next-step"><h3>Falta completar o cadastro</h3><p>Confirme a área e o setor para deixar este canteiro organizado.</p><a className="action-link" href={linkTo(route.garden, 'horta/canteiros', route.id, context(), 'configurar')}>Completar cadastro</a></div> : undefined} sections={record ? [{ id: 'cultivos', label: 'Cultivos', content: <BedCultivation garden={route.garden} bed={record} /> }, { id: 'vigencia', label: 'Área e setor', content: <BedContext garden={route.garden} bed={record} changed={state.refresh} /> }] : []} actions={record && canManage && record.isActive && garden.isActive && <>{record.configuration && <a className="action-link secondary" href={linkTo(route.garden, 'horta/canteiros', route.id, context(), 'duplicar')}><Copy aria-hidden="true" className="size-4" />Duplicar canteiro</a>}<a className="action-link secondary" href={linkTo(route.garden, 'horta/canteiros', route.id, context(), 'copiar-cultivos')}>Copiar cultivos de outro canteiro</a></>} version={record?.version ?? 0} active={record?.isActive === true} catalog back={() => back ? go(back) : sectorId ? goTo(route.garden, 'horta/setores', sectorId) : goTo(route.garden, 'horta/canteiros')} edit={() => goTo(route.garden, 'horta/canteiros', route.id, context(), 'editar')} items={record ? [
       { label: 'Código do canteiro', value: record.code },
       { label: 'Setor atual', value: record.sectorAssignment ? sector.data?.name ?? 'Carregando setor…' : 'Ainda não associado' },
       { label: 'Área cultivável', value: record.configuration ? `${formatNumber(record.configuration.cultivableAreaM2)} m²` : 'Ainda não informada' },

@@ -337,6 +337,7 @@ function InteractiveGardenEditor({ route, initial: projection, projectionWarning
   const [tool, setTool] = useState<Tool>(() => !startingBoundary ? 'terrain' : 'select')
   const [editorStage, setEditorStage] = useState<EditorStage>(() => !startingBoundary ? 'terrain' : startingElements.some((element) => element.role === 'sector') ? 'beds' : 'sectors')
   const [workflowNotice, setWorkflowNotice] = useState<string>()
+  const [copiedBeds, setCopiedBeds] = useState<{ bedId: string; sourceId: string; name: string }[]>([])
   const [viewport, setViewport] = useState<Viewport>(EMPTY_VIEWPORT)
   const [zoom, setZoom] = useState(1)
   const [pan, setPan] = useState<Pan>({ x: 0, y: 0 })
@@ -679,6 +680,23 @@ function InteractiveGardenEditor({ route, initial: projection, projectionWarning
     setSelectedId(element.id)
     setSelectedIds([element.id])
     setTool('select')
+  }
+
+  /** Duplica o canteiro selecionado ao lado do original, no mesmo setor. Os cultivos são copiados depois de salvar o mapa. */
+  const duplicateBed = (source: DemoElement) => {
+    if (source.role !== 'bed') return
+    if (source.shape === 'rectangle' && source.mandala) { setWorkflowNotice('Canteiros de mandala são criados pelo gerador de mandala; duplique canteiros retangulares ou circulares.'); return }
+    const sector = sectorElements.find((item) => item.id === source.sectorId)
+    if (!sector) { setWorkflowNotice('Associe o canteiro a um setor antes de duplicá-lo.'); return }
+    const others = elementsRef.current.filter((element) => element.role === 'bed')
+    const base: DemoElement = { ...structuredClone(source), id: `demo-${source.shape}-${crypto.randomUUID()}`, name: `${source.name} (cópia)`, entityId: undefined, source: 'draft', isEstimated: undefined, copyOf: source.entityId ?? source.copyOf }
+    const bounds = elementBounds(source), width = bounds.maxX - bounds.minX, height = bounds.maxY - bounds.minY, gap = 0.3
+    const offsets = [[width + gap, 0], [0, height + gap], [-(width + gap), 0], [0, -(height + gap)], [width + gap, height + gap], [-(width + gap), height + gap]]
+    const candidate = offsets.map(([dx, dy]) => translateElement(base, dx, dy)).find((item) => sectorContainsElement(sector, item) && (!boundary || boundaryContainsElement(boundary, item)) && !others.some((other) => elementsOverlap(other, item)))
+    if (!candidate) { setWorkflowNotice('Não há espaço livre ao lado deste canteiro no setor. Abra espaço ou duplique outro canteiro.'); return }
+    pushHistory([...elementsRef.current, candidate])
+    setSelectedId(candidate.id); setSelectedIds([candidate.id]); setPropertiesOpen(false)
+    setWorkflowNotice(base.copyOf ? `“${candidate.name}” foi adicionado ao rascunho. Depois de salvar, copie os cultivos do canteiro original.` : `“${candidate.name}” foi adicionado ao rascunho.`)
   }
 
   const addCurvedElement = () => {
@@ -1311,8 +1329,11 @@ function InteractiveGardenEditor({ route, initial: projection, projectionWarning
   }
 
   const saveConfiguration = async () => {
-    const result = await saving.save({ ...initial, boundary, elements: cloneElements(elements) })
+    const copies = elements.filter((element) => element.copyOf && !element.entityId)
+    const result = await saving.save({ ...initial, boundary, elements: cloneElements(elements).map((element) => ({ ...element, copyOf: undefined })) })
     if (!result?.layout) return false
+    const savedElements = result.layout.elements
+    setCopiedBeds((current) => [...current, ...copies.flatMap((copy) => { const saved = savedElements.find((element) => element.id === copy.id); return saved?.entityId && copy.copyOf ? [{ bedId: saved.entityId, sourceId: copy.copyOf, name: saved.name }] : [] })])
     const map = { ...initial, ...result.layout, boundary: result.layout.boundary ?? undefined, projectionKey: 'saved-layout:' + route.garden + ':' + result.version }
     setConfirmedSignature(JSON.stringify({ boundary: map.boundary ?? null, elements: map.elements }))
     setDraftBaseKey(map.projectionKey); setResetBaseline(map); setBoundary(map.boundary); setExtent({ width: map.width, height: map.height })
@@ -1541,6 +1562,7 @@ function InteractiveGardenEditor({ route, initial: projection, projectionWarning
         </header>
         <div className="interactive-properties-body">
           {selected.role === 'bed' && <button type="button" className="primary mb-4 w-full" onClick={() => { setPropertiesOpen(false); setBedMenuId(selected.id) }}>Configurar cultivo e plantio</button>}
+          {selected.role === 'bed' && !(selected.shape === 'rectangle' && selected.mandala) && <button type="button" className="secondary mb-4 w-full" onClick={() => duplicateBed(selected)}>Duplicar canteiro</button>}
           <div className="interactive-properties-summary"><span className={selected.shape === 'circle' ? 'interactive-element-swatch circle' : 'interactive-element-swatch'} aria-hidden="true" /><div><strong>{selected.role === 'sector' ? 'Setor de cultivo' : selected.shape === 'circle' ? 'Círculo' : selected.mandala?.bedStyle === 'curved' ? 'Canteiro curvilíneo' : selected.mandala ? 'Canteiro radial' : 'Retângulo'}</strong><span>{formatMeters(elementArea(selected))} u² de área desenhada</span></div></div>
           {selected.shape === 'rectangle' && selected.role === 'bed' && <p className="interactive-rotation-hint">{selected.mandala?.bedStyle === 'curved' ? 'Arraste o arco para girar o canteiro ao redor do centro da mandala. Use Shift para passos de 15°.' : 'Arraste o arco ao redor do objeto para girar. Perto de 0° ou 90°, ele se alinha automaticamente; use Shift para passos de 15°.'}</p>}
           <div className="interactive-field-grid full">
@@ -1630,6 +1652,7 @@ function InteractiveGardenEditor({ route, initial: projection, projectionWarning
         </div>
         {(workflowNotice || conflicts.size > 0) && <div className="interactive-canvas-notices">
           {conflicts.size > 0 && <p className="interactive-canvas-notice error" role="alert">Há canteiros sobrepostos. Ajuste as posições antes de salvar.</p>}
+          {!!copiedBeds.length && <div className="interactive-canvas-notice" role="status"><span>Canteiros duplicados salvos. Copie os cultivos do original: {copiedBeds.map((copy, index) => <span key={copy.bedId}>{index > 0 && ' · '}<a className="underline" href={linkTo(route.garden, 'horta/canteiros', copy.bedId, new URLSearchParams({ origem: copy.sourceId }), 'copiar-cultivos')}>{copy.name}</a></span>)}</span><button type="button" className="interactive-icon-button" aria-label="Dispensar aviso" onClick={() => setCopiedBeds([])}><X aria-hidden="true" /></button></div>}
           {workflowNotice && <p className="interactive-canvas-notice" role="status" aria-live="polite"><span>{workflowNotice}</span><button type="button" className="interactive-icon-button" aria-label="Dispensar aviso" onClick={() => setWorkflowNotice(undefined)}><X aria-hidden="true" /></button></p>}
         </div>}
         </div>

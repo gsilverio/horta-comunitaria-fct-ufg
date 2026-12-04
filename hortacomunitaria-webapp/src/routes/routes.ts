@@ -66,7 +66,7 @@ export type CatalogPage = keyof typeof catalogPages
 export type PageKey = GardenPage | CatalogPage | 'hortas'
 
 /** Ações que mudam o modo de um registro ou página. `novo` ocupa o lugar do id. */
-export const routeActions = ['editar', 'configurar', 'cultivar', 'plantar', 'inativar', 'fases'] as const
+export const routeActions = ['editar', 'configurar', 'cultivar', 'plantar', 'inativar', 'fases', 'duplicar', 'copiar-cultivos'] as const
 export type RouteAction = typeof routeActions[number]
 
 export type RouteScope = 'home' | 'gardens' | 'garden' | 'catalog' | 'users' | 'account' | 'not-found'

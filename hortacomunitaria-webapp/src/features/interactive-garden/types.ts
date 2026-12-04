@@ -13,6 +13,8 @@ interface LayoutElementBase {
   sectorId?: string
   sectorName?: string
   source?: ElementSource
+  /** Canteiro cadastrado de onde este rascunho foi duplicado; usado só no navegador para oferecer a cópia dos cultivos após salvar. */
+  copyOf?: string
   /** Indica que a dimensão foi estimada porque o cadastro não informa comprimento e largura. */
   isEstimated?: boolean
 }
