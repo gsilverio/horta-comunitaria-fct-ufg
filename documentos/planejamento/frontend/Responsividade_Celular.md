@@ -6,7 +6,7 @@
 
 Permitir que as pessoas usem a aplicação pelo celular com a mesma completude do desktop: entrar, escolher a horta, navegar entre áreas, consultar listas e detalhes, registrar e corrigir fatos em campo e acompanhar indicadores. O desktop continua prioritário para a gestão, conforme a direção de 06/11/2026; o celular precisa ser completo, não uma versão reduzida.
 
-Fontes: [arquitetura do frontend](../../../.codex/arquitetura-frontend.mdc) (seção 7), [contexto de UI](../../../.claude/skills/ui-ux-pro-max/references/horta-context.md) e [reestruturação visual](Reestruturacao_Visual_Horta.md), que já fixou as faixas de 320/390/768/1280/1920 px para as telas de organização.
+Fontes: [arquitetura do frontend](../../../.codex/arquitetura-frontend.mdc) (seção 7) e [reestruturação visual](Reestruturacao_Visual_Horta.md), que já fixou as faixas de 320/390/768/1280/1920 px para as telas de organização.
 
 ## Situação atual
 
