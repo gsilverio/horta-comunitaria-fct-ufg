@@ -18,6 +18,8 @@ import { useListFilters } from "../../../hooks/useListFilters"
 import type { Species } from "../types/Species"
 import { speciesApi } from "../services/SpeciesApi"
 import { SpeciesForm } from "../components/SpeciesForm"
+import { FavoriteButton } from "../components/FavoriteButton"
+import { useSpeciesFavorites } from "../hooks/useSpeciesFavorites"
 export function SpeciesPage({ route, saved }: { route: AppRoute; saved: (message: string) => void }) {
 if (route.id === "novo") return <SpeciesForm garden={route.garden} saved={record => { saved("Registro salvo. Recarregando dados confirmados."); goToSame(route, record.id, route.search) }} cancel={() => goToSame(route, '', route.search)} />
 if (route.id) return <SpeciesDetail route={route} saved={saved} />
@@ -30,10 +32,12 @@ const params = { page: filters.page, pageSize: 10, isActive: filters.values.isAc
 const queryKey = JSON.stringify(params)
 const load = useCallback((signal: AbortSignal) => speciesApi.list({ page: filters.page, pageSize: 10, isActive: filters.values.isActive ? filters.values.isActive === "true" : undefined }, signal), [filters.page, filters.values.isActive])
 const result = useRemote(queryKey + "/" + filters.revision, load)
-return <RecordList requireActiveGarden={false} title="Espécies" hint="Consulte as espécies do catálogo, suas imagens e os dados de cultivo." create={() => goToSame(route, "novo", route.search)} apply={filters.apply} loading={result.loading} error={filters.error ?? result.error} retry={filters.retry} data={result.data} page={filters.changePage} filters={<>
+const favorites = useSpeciesFavorites(filters.retry)
+return <RecordList requireActiveGarden={false} title="Espécies" hint="Consulte as espécies do catálogo, suas imagens e os dados de cultivo. Use a estrela para favoritar: suas favoritas aparecem primeiro." create={() => goToSame(route, "novo", route.search)} apply={filters.apply} loading={result.loading} error={filters.error ?? result.error} retry={filters.retry} data={result.data} page={filters.changePage} filters={<>
 <SelectField name="isActive" label="Situação cadastral" value={filters.draft.isActive} change={value => filters.change("isActive", value)} options={[{ id: 'true', label: 'Ativo' }, { id: 'false', label: 'Inativo' }]} />
 {options.error && <Failure error={options.error} retry={options.retry} />}</>}>
-{result.data?.items.map(item => <SpeciesCatalogEntry key={item.id} species={item} href={samePage(route, item.id, route.search)} />)}
+{favorites.error && <Failure error={favorites.error} />}
+{result.data?.items.map(item => <SpeciesCatalogEntry key={item.id} species={item} href={samePage(route, item.id, route.search)} favorite={item.isActive && <FavoriteButton name={item.commonName} favorite={!!item.isFavorite} busy={favorites.busyId === item.id} toggle={() => void favorites.toggle(item)} />} />)}
 </RecordList>
 }
 function SpeciesDetail({ route, saved }: { route: AppRoute; saved: (message: string) => void }) {

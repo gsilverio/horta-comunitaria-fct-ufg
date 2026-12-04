@@ -5,6 +5,8 @@ export interface Species extends CatalogState, VisualGrowthValues {
   commonName: string;
   scientificName: string | null;
   description: string | null;
+  /** Marcação da pessoa autenticada; vem só na listagem, onde as favoritas aparecem primeiro. */
+  isFavorite?: boolean;
 }
 export interface SpeciesValues {
   commonName: string;

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { Icon } from '../../../components/Icon'
 import { useSpeciesImage } from '../../interactive-garden/hooks/useSpeciesCatalog'
 import type { Species } from '../types/Species'
@@ -11,6 +12,8 @@ interface CropCatalogEntryProps {
   scientificName?: string | null
   active: boolean
   speciesPhoto?: boolean
+  /** Ação ao lado do link (ex.: favoritar), fora do elemento interativo principal. */
+  aside?: ReactNode
 }
 
 export function CropPhoto({ name, image, large = false, speciesPhoto = false }: { name: string; image: CropImageState; large?: boolean; speciesPhoto?: boolean }) {
@@ -23,9 +26,9 @@ export function CropPhoto({ name, image, large = false, speciesPhoto = false }: 
   </span>
 }
 
-export function CropCatalogEntry({ name, href, image, scientificName, active, speciesPhoto = false }: CropCatalogEntryProps) {
-  return <li className="!p-0">
-    <a className="group flex min-w-0 items-center gap-3 px-2 py-2.5 no-underline" href={href} aria-label={name}>
+export function CropCatalogEntry({ name, href, image, scientificName, active, speciesPhoto = false, aside }: CropCatalogEntryProps) {
+  return <li className={`flex items-center gap-1 !p-0 ${aside ? '!pr-2' : ''}`}>
+    <a className="group flex min-w-0 flex-1 items-center gap-3 px-2 py-2.5 no-underline" href={href} aria-label={name}>
       <CropPhoto name={name} image={image} speciesPhoto={speciesPhoto} />
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold break-words group-hover:underline">{name}</span>
@@ -34,10 +37,11 @@ export function CropCatalogEntry({ name, href, image, scientificName, active, sp
       </span>
       <Icon name="chevron" className="size-4 text-horta-muted transition-transform group-hover:translate-x-1" />
     </a>
+    {aside}
   </li>
 }
 
-export function SpeciesCatalogEntry({ species, href }: { species: Species; href: string }) {
+export function SpeciesCatalogEntry({ species, href, favorite }: { species: Species; href: string; favorite?: ReactNode }) {
   const image = useSpeciesImage(species.id, !!species.imageUrl)
-  return <CropCatalogEntry name={species.commonName} scientificName={species.scientificName} active={species.isActive} href={href} image={image} />
+  return <CropCatalogEntry name={species.commonName} scientificName={species.scientificName} active={species.isActive} href={href} image={image} aside={favorite} />
 }

@@ -36,6 +36,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
     /// <summary>Registros Species do MVP.</summary>
     public DbSet<Species> Species => Set<Species>();
+    /// <summary>Espécies favoritas de cada usuário (preferência pessoal, sem auditoria).</summary>
+    public DbSet<SpeciesFavorite> SpeciesFavorites => Set<SpeciesFavorite>();
     /// <summary>Registros Cultivars do MVP.</summary>
     public DbSet<Cultivar> Cultivars => Set<Cultivar>();
     /// <summary>Registros PropagationLots do MVP.</summary>

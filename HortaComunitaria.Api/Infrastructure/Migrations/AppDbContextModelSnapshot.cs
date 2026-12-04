@@ -1125,6 +1125,24 @@ namespace HortaComunitaria.Api.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HortaComunitaria.Api.Domain.Cultivation.SpeciesFavorite", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("SpeciesId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("UserId", "SpeciesId");
+
+                    b.HasIndex("SpeciesId");
+
+                    b.ToTable("species_favorites", (string)null);
+                });
+
             modelBuilder.Entity("HortaComunitaria.Api.Domain.Environment.EnvironmentalMeasurement", b =>
                 {
                     b.Property<Guid>("Id")
@@ -2500,6 +2518,21 @@ namespace HortaComunitaria.Api.Infrastructure.Migrations
                         .HasForeignKey("SpeciesId", "CultivarId")
                         .HasPrincipalKey("SpeciesId", "Id")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("HortaComunitaria.Api.Domain.Cultivation.SpeciesFavorite", b =>
+                {
+                    b.HasOne("HortaComunitaria.Api.Domain.Cultivation.Species", null)
+                        .WithMany()
+                        .HasForeignKey("SpeciesId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("HortaComunitaria.Api.Infrastructure.Identity.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("HortaComunitaria.Api.Domain.Environment.EnvironmentalMeasurement", b =>

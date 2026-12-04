@@ -9,6 +9,8 @@ using HortaComunitaria.Api.Features.Cultivation.GetCultivar;
 using HortaComunitaria.Api.Features.Cultivation.UpdateSpecies;
 using HortaComunitaria.Api.Features.Cultivation.ListSpeciesHistory;
 using HortaComunitaria.Api.Features.Cultivation.ListSpecies;
+using HortaComunitaria.Api.Features.Cultivation.AddSpeciesFavorite;
+using HortaComunitaria.Api.Features.Cultivation.RemoveSpeciesFavorite;
 using HortaComunitaria.Api.Features.Cultivation.ListCultivarHistory;
 using HortaComunitaria.Api.Features.Cultivation.GetSpecies;
 using HortaComunitaria.Api.Features.Cultivation.CreateCultivar;
@@ -25,6 +27,8 @@ internal static class CultivationGlobalEndpointRegistration
         group.MapGetSpeciesEndpoints();
         group.MapGetSpeciesImageEndpoints();
         group.MapListSpeciesEndpoints();
+        group.MapAddSpeciesFavoriteEndpoints();
+        group.MapRemoveSpeciesFavoriteEndpoints();
         group.MapListSpeciesHistoryEndpoints();
         group.MapCreateCultivarEndpoints();
         group.MapUpdateCultivarEndpoints();

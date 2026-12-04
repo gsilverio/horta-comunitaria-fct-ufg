@@ -1,3 +1,5 @@
+using HortaComunitaria.Api.Features.Cultivation.AddSpeciesFavorite;
+using HortaComunitaria.Api.Features.Cultivation.RemoveSpeciesFavorite;
 using HortaComunitaria.Api.Features.Indicators.GetSeedlingEstablishment;
 using HortaComunitaria.Api.Features.Indicators.GetSocialEducationalParticipation;
 using HortaComunitaria.Api.Features.Indicators.GetOperationalOccurrences;
@@ -206,6 +208,8 @@ internal static class ApplicationExtensions
         services.AddScoped<InactivateSpeciesCommandHandler>();
         services.AddScoped<GetSpeciesQueryHandler>();
         services.AddScoped<ListSpeciesQueryHandler>();
+        services.AddScoped<AddSpeciesFavoriteCommandHandler>();
+        services.AddScoped<RemoveSpeciesFavoriteCommandHandler>();
         services.AddScoped<ListSpeciesHistoryQueryHandler>();
         services.AddScoped<CreateCultivarCommandHandler>();
         services.AddScoped<UpdateCultivarCommandHandler>();
