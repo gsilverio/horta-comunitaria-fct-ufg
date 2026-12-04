@@ -36,6 +36,8 @@ internal sealed class CorrectDryingLotCommandHandler(AppDbContext db, CurrentAut
         await WriteLocks.HarvestsAsync(db, gardenId, previousItems.Select(x => x.HarvestId).Concat(values.Items.Select(x => x.HarvestId)), cancellationToken);
         var before = AuditSnapshots.Capture(DryingLotProjection.Map(entity));
         if (!await db.Gardens.AnyAsync(x => x.Id == gardenId && x.IsActive, cancellationToken)) return Reject(Error.NotFound());
+        var dependencies = await CultivationDependencies.CheckDryingLotAsync(db, gardenId, id, values, cancellationToken);
+        if (!dependencies.IsSuccess) return Reject(dependencies.Error);
         process.Step("ResolvingContext", "Conferindo referências, período e invariantes do fato");
         var context = await CultivationRecordContext.ResolveDryingLotAsync(db, gardenId, values, id, cancellationToken);
         if (!context.IsSuccess) return Reject(context.Error);

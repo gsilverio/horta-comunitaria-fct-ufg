@@ -32,6 +32,8 @@ internal sealed class InvalidateDryingLotCommandHandler(AppDbContext db, Current
         await WriteLocks.HarvestsAsync(db, gardenId, entity.Items.Select(x => x.HarvestId), cancellationToken);
         var before = AuditSnapshots.Capture(DryingLotProjection.Map(entity));
         if (!await db.Gardens.AnyAsync(x => x.Id == gardenId && x.IsActive, cancellationToken)) return Reject(Error.NotFound());
+        var dependencies = await CultivationDependencies.CheckDryingLotAsync(db, gardenId, id, null, cancellationToken);
+        if (!dependencies.IsSuccess) return Reject(dependencies.Error);
         var now = InstantPrecision.ForPersistence(clock.GetUtcNow());
         var changed = entity.Invalidate(request.ExpectedVersion, reason.Value, now);
         if (!changed.IsSuccess) return Reject(changed.Error);

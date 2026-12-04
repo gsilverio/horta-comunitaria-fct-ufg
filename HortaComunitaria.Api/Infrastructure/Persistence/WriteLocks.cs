@@ -10,6 +10,11 @@ internal static class WriteLocks
         foreach (var id in ids.Distinct().Order())
             await db.Database.SqlQuery<int>($"SELECT 1 AS \"Value\" FROM harvests WHERE \"GardenId\" = {gardenId} AND \"Id\" = {id} FOR UPDATE").ToListAsync(token);
     }
+    internal static async Task DryingLotsAsync(AppDbContext db, Guid gardenId, IEnumerable<Guid> ids, CancellationToken token)
+    {
+        foreach (var id in ids.Distinct().Order())
+            await db.Database.SqlQuery<int>($"SELECT 1 AS \"Value\" FROM drying_lots WHERE \"GardenId\" = {gardenId} AND \"Id\" = {id} FOR UPDATE").ToListAsync(token);
+    }
     // Cadastros globais e seus dependentes novos compartilham este lock conservador no protótipo.
     internal static Task CatalogsAsync(AppDbContext db, CancellationToken cancellationToken) =>
         db.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock({731991})", cancellationToken);

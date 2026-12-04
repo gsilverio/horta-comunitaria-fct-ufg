@@ -2,6 +2,7 @@ using HortaComunitaria.Api.Features.Occurrences;
 using HortaComunitaria.Api.Features.Costs;
 using HortaComunitaria.Api.Features.Environment;
 using HortaComunitaria.Api.Features.Cultivation;
+using HortaComunitaria.Api.Features.Composting;
 using HortaComunitaria.Api.Features.Gardens;
 using HortaComunitaria.Api.Features.Activities;
 using HortaComunitaria.Api.Features.Irrigation;
@@ -28,6 +29,7 @@ internal static class EndpointRouteBuilderExtensions
         group.MapIndicatorsEndpoints();
         v1.MapCultivationGlobalEndpoints();
         group.MapCultivationEndpoints();
+        group.MapCompostingEndpoints();
         v1.MapEnvironmentGlobalEndpoints();
         group.MapEnvironmentEndpoints();
         v1.MapActivitiesGlobalEndpoints();

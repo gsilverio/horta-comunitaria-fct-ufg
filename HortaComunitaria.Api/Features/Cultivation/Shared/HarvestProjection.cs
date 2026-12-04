@@ -8,6 +8,10 @@ internal sealed record HarvestResponse(Guid Id, Guid GardenId, Guid OperationId,
 {
     public decimal? AllocatedMassKg { get; init; }
     public decimal? RemainingUsableMassKg { get; init; }
+    /// <summary>Perda já destinada à compostagem (somente no detalhe).</summary>
+    public decimal? CompostedMassKg { get; init; }
+    /// <summary>Perda conhecida ainda disponível para a compostagem; null sem massa aproveitável.</summary>
+    public decimal? RemainingLossMassKg { get; init; }
 }
 internal sealed record CreatedHarvestResponse(bool Created, HarvestResponse Detail);
 internal static class HarvestProjection

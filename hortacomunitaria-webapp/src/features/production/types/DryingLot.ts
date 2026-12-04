@@ -10,6 +10,7 @@ export interface DryingLot extends FactState {
   responsibleParticipantId: string | null;
   items: DryingItem[];
   status: DryingStatus;
+  discardedMassKg: number | null; remainingDryMassKg: number | null;
 }
 export interface DryingLotValues {
   code?: string;

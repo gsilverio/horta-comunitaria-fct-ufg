@@ -27,6 +27,7 @@ export const gardenPages = {
   'visao-geral/produtividade': page('visao-geral', 'Produtividade'),
   'visao-geral/perdas': page('visao-geral', 'Perdas'),
   'visao-geral/secagem': page('visao-geral', 'Secagem'),
+  'visao-geral/compostagem': page('visao-geral', 'Compostagem'),
   'visao-geral/horas': page('visao-geral', 'Horas'),
   'visao-geral/ocorrencias': page('visao-geral', 'Ocorrências'),
   'visao-geral/participacao': page('visao-geral', 'Participação'),
@@ -46,6 +47,7 @@ export const gardenPages = {
   'cultivo/observacoes': page('cultivo', 'Observações', 'Observação'),
   'producao/colheitas': page('producao', 'Colheitas', 'Colheita'),
   'producao/secagens': page('producao', 'Secagens', 'Secagem'),
+  'producao/compostagem': page('producao', 'Compostagem', 'Destinação à compostagem'),
   'fotos': page('fotos', 'Galeria'),
   'atividades/registros': page('atividades', 'Atividades', 'Atividade'),
   'participantes': page('participantes', 'Participantes', 'Participante'),
@@ -84,7 +86,7 @@ export interface AppRoute {
 /** Navegação lateral: grupos e áreas na ordem exibida. */
 export const navigationGroups: { label: string; areas: { id: Area; label: string; pages: PageKey[] }[] }[] = [
   { label: 'Acompanhamento', areas: [
-    { id: 'visao-geral', label: 'Visão geral', pages: ['visao-geral', 'visao-geral/agua', 'visao-geral/umidade', 'visao-geral/pegamento', 'visao-geral/produtividade', 'visao-geral/perdas', 'visao-geral/secagem', 'visao-geral/horas', 'visao-geral/ocorrencias', 'visao-geral/participacao', 'visao-geral/custos'] },
+    { id: 'visao-geral', label: 'Visão geral', pages: ['visao-geral', 'visao-geral/agua', 'visao-geral/umidade', 'visao-geral/pegamento', 'visao-geral/produtividade', 'visao-geral/perdas', 'visao-geral/secagem', 'visao-geral/compostagem', 'visao-geral/horas', 'visao-geral/ocorrencias', 'visao-geral/participacao', 'visao-geral/custos'] },
   ] },
   { label: 'Organização', areas: [
     { id: 'horta', label: 'Horta', pages: ['horta/setores', 'horta/canteiros', 'horta/mapa', 'horta/dados'] },
@@ -97,7 +99,7 @@ export const navigationGroups: { label: string; areas: { id: Area; label: string
     { id: 'irrigacao', label: 'Irrigação', pages: ['irrigacao'] },
     { id: 'ambiente', label: 'Ambiente', pages: ['ambiente/medicoes', 'ambiente/variaveis', 'ambiente/pontos'] },
     { id: 'cultivo', label: 'Cultivo', pages: ['catalogo/especies', 'catalogo/cultivares', 'cultivo/origens', 'cultivo/ciclos', 'cultivo/plantios', 'cultivo/avaliacoes', 'cultivo/observacoes'] },
-    { id: 'producao', label: 'Produção', pages: ['producao/colheitas', 'producao/secagens'] },
+    { id: 'producao', label: 'Produção', pages: ['producao/colheitas', 'producao/secagens', 'producao/compostagem'] },
     { id: 'fotos', label: 'Fotos', pages: ['fotos'] },
   ] },
 ]

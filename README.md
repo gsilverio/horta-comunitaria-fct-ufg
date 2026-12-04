@@ -15,7 +15,7 @@ A interface atual se concentra no percurso horta → setor → canteiro, com nav
 
 Consulte o [Get Started](documentos/Get_Started.md) para iniciar sem seed e testar pela interface. O [registro de execução do frontend](documentos/planejamento/Execucao_Frontend_MVP.md) descreve a integração e suas verificações. RF12 permanece adiado; RF01 permanece pós-MVP. Hipóteses funcionais e aceite da PO continuam pendentes.
 
-Compostagem, integração com sensores e automação da irrigação ficam fora desta etapa.
+Integração com sensores e automação da irrigação ficam fora desta etapa. A compostagem tem uma fase 1 de protótipo (destinação com saldo por origem), pendente de aceite da PO: ver [Compostagem](documentos/arquitetura/Compostagem.md).
 
 O [planejamento do MVP](documentos/planejamento/mvp/README.md) divide os fluxos dos requisitos em entregas graduais. O [primeiro fluxo sugerido](documentos/planejamento/mvp-irrigacao/README.md) conecta irrigação manual, consulta, correção e consumo de água por setor em quatro etapas. Autenticação e autorização (perfis Adm e Operador, ASP.NET Core Identity com bearer token) seguem o [plano de autenticação](documentos/planejamento/autenticacao/Plano_Autenticacao_Autorizacao.md).
 

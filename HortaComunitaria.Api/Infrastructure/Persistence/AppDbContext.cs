@@ -76,6 +76,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : Ident
     public DbSet<ActivityInstitution> ActivityInstitutions => Set<ActivityInstitution>();
     /// <summary>Registros DryingLots do MVP.</summary>
     public DbSet<DryingLot> DryingLots => Set<DryingLot>();
+    /// <summary>Destinações de material à compostagem.</summary>
+    public DbSet<HortaComunitaria.Api.Domain.Composting.CompostDelivery> CompostDeliveries => Set<HortaComunitaria.Api.Domain.Composting.CompostDelivery>();
     /// <summary>Registros Activities do MVP.</summary>
     public DbSet<Activity> Activities => Set<Activity>();
     /// <summary>Metadados das fotografias vinculadas aos registros.</summary>

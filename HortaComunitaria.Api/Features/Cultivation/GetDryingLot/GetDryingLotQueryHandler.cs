@@ -15,6 +15,8 @@ internal sealed class GetDryingLotQueryHandler(AppDbContext db, ILogger<GetDryin
         if (gardenId == Guid.Empty || id == Guid.Empty) return Reject(Error.Validation("id", "Identificador inválido."));
         process.Step("Querying", "Consultando detalhe e metadados do fato");
         var entity = await db.DryingLots.AsNoTracking().Include(x => x.Items).AsSplitQuery().Where(x => x.GardenId == gardenId && x.Id == id).Select(DryingLotProjection.Select).SingleOrDefaultAsync(cancellationToken);
-        return entity is null ? Reject(Error.NotFound()) : process.Complete(Result<DryingLotResponse>.Success(entity));
+        if (entity is null) return Reject(Error.NotFound());
+        var discarded = await db.CompostDeliveries.Where(x => x.GardenId == gardenId && x.DryingLotId == id && x.Validity == Domain.History.RecordValidity.Valid).SumAsync(x => (decimal?)x.MassKg, cancellationToken) ?? 0m;
+        return process.Complete(Result<DryingLotResponse>.Success(entity with { DiscardedMassKg = discarded, RemainingDryMassKg = entity.TotalDryMassKg - discarded }));
     }
 }

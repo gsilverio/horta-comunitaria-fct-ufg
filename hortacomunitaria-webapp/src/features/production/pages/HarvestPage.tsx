@@ -8,6 +8,7 @@ import { formatNumber } from "../../irrigation/formValues"
 import { formatDate } from "../../../services/dates"
 import { formatInstant } from "../../irrigation/formValues"
 import { HarvestDestinations } from "../components/HarvestDestinations"
+import { CompostDestinations } from "../../composting/components/CompostDestinations"
 import { useCallback } from "react"
 import { RecordList } from "../../../components/RecordList"
 import { RecordDetail } from "../../../components/RecordDetail"
@@ -63,6 +64,8 @@ const facts = record && <>{options.error && <Failure error={options.error} retry
   { label: 'Massa aproveitável', value: mass(record.usableMassKg, 'Não medida') },
   { label: 'Massa destinada à secagem', value: mass(record.allocatedMassKg, 'Nenhuma') },
   { label: 'Saldo aproveitável', value: mass(record.remainingUsableMassKg, 'Não calculado') },
+  { label: 'Perda conhecida', value: record.usableMassKg === null ? 'Não calculada' : mass(record.freshMassKg - record.usableMassKg, 'Nenhuma') },
+  { label: 'Perda destinada à compostagem', value: mass(record.compostedMassKg, 'Nenhuma') },
   { label: 'Motivo da perda', value: record.lossReason || 'Não informado' },
   { label: 'Responsável pelo trabalho', value: record.responsibleParticipantId ? <a className="underline" href={linkTo(route.garden, 'participantes', record.responsibleParticipantId)}>{choiceLabel(options.data?.participant, record.responsibleParticipantId) ?? 'Participante'}</a> : 'Não informado' },
   { label: 'Incluído em', value: formatInstant(record.recordedAt) },
@@ -70,7 +73,7 @@ const facts = record && <>{options.error && <Failure error={options.error} retry
 const nextStep = record && record.validity === 'Valid' && <section className="next-step"><h3>Próxima etapa: secagem</h3>{record.usableMassKg === null ? <p>A massa aproveitável ainda não foi medida. Corrija a colheita depois da pesagem para permitir a destinação.</p> : record.remainingUsableMassKg !== null && record.remainingUsableMassKg > 0 ? <><p>Destine somente o saldo aproveitável confirmado. Depois, finalize o lote com a pesagem seca.</p><a className="action-link" href={linkTo(route.garden, 'producao/secagens', 'novo', new URLSearchParams({ harvestId: record.id }))}>Criar lote de secagem</a></> : <p>Sem saldo aproveitável disponível para uma nova destinação.</p>}</section>
 return <RecordDetail state={state} eyebrow="Colheita" title={speciesName ?? 'Colheita'} description={description} version={record?.version ?? 0} active={record?.validity === "Valid"} catalog={false}
   back={() => { const query = new URLSearchParams(route.search); goToSame(route, '', query) }} edit={() => { const query = new URLSearchParams(route.search); goToSame(route, route.id, query, 'editar') }}
-  sections={record ? [{ id: 'secagem', label: 'Secagem', content: <div className="panel"><div className="cycle-records">{nextStep}<HarvestDestinations garden={route.garden} harvest={record.id} /></div></div> }] : []}
+  sections={record ? [{ id: 'secagem', label: 'Secagem', content: <div className="panel"><div className="cycle-records">{nextStep}<HarvestDestinations garden={route.garden} harvest={record.id} /></div></div> }, { id: 'compostagem', label: 'Compostagem', content: <div className="panel"><div className="cycle-records"><CompostDestinations garden={route.garden} source={{ origin: 'HarvestLoss', id: record.id }} active={record.validity === 'Valid'} available={record.remainingLossMassKg} delivered={record.compostedMassKg} unavailableReason="A massa aproveitável ainda não foi medida; sem ela a perda não é conhecida. Corrija a colheita depois da pesagem." /></div></div> }] : []}
   items={facts ? [{ label: 'Dados da colheita', value: facts }] : []}
   attachments={record && <EvidenceSection garden={route.garden} targetType="Harvest" targetId={record.id} active={record.validity === "Valid"} />} />
 }

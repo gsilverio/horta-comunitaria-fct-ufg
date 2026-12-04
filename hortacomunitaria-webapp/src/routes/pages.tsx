@@ -50,6 +50,8 @@ const EstablishmentAssessmentPage = load(() => import('../features/cultivation/p
 const AgronomicObservationPage = load(() => import('../features/cultivation/pages/AgronomicObservationPage'), 'AgronomicObservationPage')
 const HarvestPage = load(() => import('../features/production/pages/HarvestPage'), 'HarvestPage')
 const DryingLotPage = load(() => import('../features/production/pages/DryingLotPage'), 'DryingLotPage')
+const CompostDeliveryPage = load(() => import('../features/composting/pages/CompostDeliveryPage'), 'CompostDeliveryPage')
+const CompostingIndicatorPage = load(() => import('../features/indicators/pages/GetCompostingPage'), 'GetCompostingPage')
 const ParticipantPage = load(() => import('../features/activities/pages/ParticipantPage'), 'ParticipantPage')
 const AgriculturalInputPage = load(() => import('../features/activities/pages/AgriculturalInputPage'), 'AgriculturalInputPage')
 const InstitutionPage = load(() => import('../features/activities/pages/InstitutionPage'), 'InstitutionPage')
@@ -73,6 +75,7 @@ const pages: Record<PageKey, (context: PageContext) => ReactNode> = {
   'visao-geral/produtividade': simple(ProductivityPage),
   'visao-geral/perdas': simple(HarvestLossesPage),
   'visao-geral/secagem': simple(DryingYieldPage),
+  'visao-geral/compostagem': simple(CompostingIndicatorPage),
   'visao-geral/horas': simple(WorkHoursPage),
   'visao-geral/ocorrencias': simple(OccurrencesIndicatorPage),
   'visao-geral/participacao': simple(ParticipationPage),
@@ -94,6 +97,7 @@ const pages: Record<PageKey, (context: PageContext) => ReactNode> = {
   'cultivo/observacoes': simple(AgronomicObservationPage),
   'producao/colheitas': simple(HarvestPage),
   'producao/secagens': simple(DryingLotPage),
+  'producao/compostagem': simple(CompostDeliveryPage),
   'fotos': simple(EvidenceGalleryPage),
   'atividades/registros': simple(ActivityPage),
   'participantes': simple(ParticipantPage),

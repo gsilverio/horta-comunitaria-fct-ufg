@@ -77,6 +77,7 @@ internal sealed class DeleteGardenCommandHandler(AppDbContext db, CurrentAuthor 
         await db.Occurrences.AnyAsync(x => x.GardenId == id, token) ||
         await db.FinancialEntries.AnyAsync(x => x.GardenId == id, token) ||
         await db.DryingLots.AnyAsync(x => x.GardenId == id, token) ||
+        await db.CompostDeliveries.AnyAsync(x => x.GardenId == id, token) ||
         await db.EnvironmentalMeasurements.AnyAsync(x => x.GardenId == id, token) ||
         await db.EvidenceFiles.AnyAsync(x => x.GardenId == id, token);
 }

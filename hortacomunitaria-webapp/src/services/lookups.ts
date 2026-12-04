@@ -18,7 +18,7 @@ import type { PropagationLot } from "../features/cultivation/types/PropagationLo
 import type { SamplingPoint } from "../features/environment/types/SamplingPoint"
 import type { Species } from "../features/cultivation/types/Species"
 import type { IrrigationSummary } from "../features/irrigation/types/irrigation"
-export interface LookupChoice extends Choice { speciesId?: string; cultivarId?: string | null; cycleId?: string | null; bedId?: string | null; referenceUnit?: string; usableMassKg?: number | null }
+export interface LookupChoice extends Choice { speciesId?: string; cultivarId?: string | null; cycleId?: string | null; bedId?: string | null; referenceUnit?: string; usableMassKg?: number | null; status?: string }
 export type LookupKey = 'agriculturalInput' | 'bed' | 'cultivar' | 'cultivationCycle' | 'dryingLot' | 'environmentalVariable' | 'harvest' | 'institution' | 'irrigation' | 'irrigationSector' | 'occurrence' | 'participant' | 'planting' | 'propagationLot' | 'samplingPoint' | 'species'
 // Catálogos globais (espécies e cultivares) são pedidos por vários formulários ao mesmo tempo; a cultivar exige
 // uma consulta por espécie. A carga é compartilhada por alguns segundos para não repetir dezenas de requisições.

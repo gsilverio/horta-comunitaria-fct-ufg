@@ -4,7 +4,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace HortaComunitaria.Api.Features.Cultivation.Shared;
 
-internal sealed record DryingLotResponse(Guid Id, Guid GardenId, Guid OperationId, string Code, string? Method, DateOnly StartedOn, DateOnly? EndedOn, decimal? TotalDryMassKg, Guid? ResponsibleParticipantId, IReadOnlyList<DryingItemResponse> Items, DryingStatus Status, Guid RecordedByUserId, DateTimeOffset RecordedAt, DateTimeOffset? UpdatedAt, int Version, RecordValidity Validity);
+internal sealed record DryingLotResponse(Guid Id, Guid GardenId, Guid OperationId, string Code, string? Method, DateOnly StartedOn, DateOnly? EndedOn, decimal? TotalDryMassKg, Guid? ResponsibleParticipantId, IReadOnlyList<DryingItemResponse> Items, DryingStatus Status, Guid RecordedByUserId, DateTimeOffset RecordedAt, DateTimeOffset? UpdatedAt, int Version, RecordValidity Validity)
+{
+    /// <summary>Massa seca já descartada para a compostagem (somente no detalhe).</summary>
+    public decimal? DiscardedMassKg { get; init; }
+    /// <summary>Massa seca ainda não descartada; null enquanto o lote não foi pesado.</summary>
+    public decimal? RemainingDryMassKg { get; init; }
+}
 internal sealed record CreatedDryingLotResponse(bool Created, DryingLotResponse Detail);
 internal static class DryingLotProjection
 {

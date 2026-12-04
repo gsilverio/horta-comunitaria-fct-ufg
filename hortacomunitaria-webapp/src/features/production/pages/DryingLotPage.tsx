@@ -22,6 +22,7 @@ import { dryingLotApi } from "../services/DryingLotApi"
 import { DryingLotForm } from "../components/DryingLotForm"
 import { enumLabels } from "../../../services/labels"
 import { DryingActions } from "../components/DryingActions"
+import { CompostDestinations } from "../../composting/components/CompostDestinations"
 export function DryingLotPage({ route, saved }: { route: AppRoute; saved: (message: string) => void }) {
 if (route.id === "novo") return <DryingLotForm garden={route.garden} saved={record => { saved("Registro salvo. Recarregando dados confirmados."); goToSame(route, record.id, route.search) }} cancel={() => goToSame(route, '', route.search)} />
 if (route.id) return <DryingLotDetail route={route} saved={saved} />
@@ -59,6 +60,7 @@ const facts = record && <>{options.error && <Failure error={options.error} retry
   { label: 'Data de início', value: formatDate(record.startedOn) },
   { label: 'Data de encerramento', value: record.endedOn ? formatDate(record.endedOn) : 'Em andamento' },
   { label: 'Massa seca total', value: record.totalDryMassKg === null ? 'Não pesada' : `${formatNumber(record.totalDryMassKg)} kg` },
+  { label: 'Descartada para compostagem', value: record.discardedMassKg ? `${formatNumber(record.discardedMassKg)} kg` : 'Nenhuma' },
   { label: 'Responsável pelo trabalho', value: record.responsibleParticipantId ? <a className="underline" href={linkTo(route.garden, 'participantes', record.responsibleParticipantId)}>{choiceLabel(options.data?.participant, record.responsibleParticipantId) ?? 'Participante'}</a> : 'Não informado' },
   { label: 'Incluído em', value: formatInstant(record.recordedAt) },
 ]} /></>
@@ -76,7 +78,7 @@ const origins = record && <div className="cycle-records">
 </div>
 return <RecordDetail state={state} eyebrow="Lote de secagem" title={lotName} description={description} version={record?.version ?? 0} active={record?.validity === "Valid"} catalog={false}
   back={() => { const query = new URLSearchParams(route.search); goToSame(route, '', query) }} edit={() => { const query = new URLSearchParams(route.search); goToSame(route, route.id, query, 'editar') }}
-  sections={origins ? [{ id: 'origens', label: 'Origens', content: <div className="panel">{origins}</div> }] : []}
+  sections={origins && record ? [{ id: 'origens', label: 'Origens', content: <div className="panel">{origins}</div> }, { id: 'compostagem', label: 'Compostagem', content: <div className="panel"><div className="cycle-records"><CompostDestinations garden={route.garden} source={{ origin: 'DryingDiscard', id: record.id }} active={record.validity === 'Valid'} available={record.remainingDryMassKg} delivered={record.discardedMassKg} unavailableReason="Finalize a secagem com a pesagem seca antes de destinar o descarte. A água evaporada não vai para a compostagem." /></div></div> }] : []}
   items={facts ? [{ label: 'Dados do lote', value: facts }] : []}
   attachments={record && <EvidenceSection garden={route.garden} targetType="DryingLot" targetId={record.id} active={record.validity === "Valid"} />} />
 }

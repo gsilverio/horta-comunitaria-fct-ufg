@@ -7,6 +7,7 @@ export interface Harvest extends FactState {
   lossReason: string | null;
   responsibleParticipantId: string | null;
   allocatedMassKg: number | null; remainingUsableMassKg: number | null;
+  compostedMassKg: number | null; remainingLossMassKg: number | null;
 }
 export interface HarvestValues {
   cycleId: string;

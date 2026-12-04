@@ -1,5 +1,5 @@
 import type { Page } from "../../../types/api"
-import type { PlantingKind, DryingStatus, MeasurementQuality, OccurrenceStatus, FinancialNature, IndicatorAvailability } from "../../../types/enums"
+import type { CompostOrigin, PlantingKind, DryingStatus, MeasurementQuality, OccurrenceStatus, FinancialNature, IndicatorAvailability } from "../../../types/enums"
 export interface GetSoilMoisture { from: string; to: string; timeZone: string; definition: string; normalCount: number; questionableCount: number; availability: IndicatorAvailability; origins: Page<MoistureObservation>; groups: Page<MoistureGroup> }
 export interface MoistureGroup { pointId: string; unit: string; method: string; count: number; normalCount: number; questionableCount: number; lastObservation: MoistureObservation | null }
 export interface MoistureObservation { id: string; pointId: string; collectedAt: string; value: number; unit: string; method: string; quality: MeasurementQuality }
@@ -29,3 +29,8 @@ export interface GetSocialEducationalParticipationFilters { from?: string; to?: 
 export interface CostOrigin { id: string; entryDate: string; category: string; nature: FinancialNature; amountBrl: number; bedId: string | null; cycleId: string | null }
 export interface GetBasicCosts { from: string; to: string; currency: string; plannedBrl: number | null; actualBrl: number | null; differenceBrl: number | null; plannedCount: number; actualCount: number; comparison: string; availability: IndicatorAvailability; origins: Page<CostOrigin> }
 export interface GetBasicCostsFilters { from?: string; to?: string; category?: string; bedId?: string; cycleId?: string; page: number; pageSize: number }
+export interface CompostingByOrigin { origin: CompostOrigin; count: number; massKg: number }
+export interface CompostingByMonth { month: string; count: number; massKg: number }
+export interface CompostingOrigin { id: string; deliveredOn: string; origin: CompostOrigin; massKg: number; harvestId: string | null; dryingLotId: string | null }
+export interface GetComposting { from: string; to: string; unit: string; definition: string; totalMassKg: number | null; count: number; byOrigin: CompostingByOrigin[]; byMonth: CompostingByMonth[]; availability: IndicatorAvailability; origins: Page<CompostingOrigin> }
+export interface GetCompostingFilters { from?: string; to?: string; origin?: string; page: number; pageSize: number }
